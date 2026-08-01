@@ -1,0 +1,72 @@
+[
+  {
+    "question": "威胜信息本报告期末的总资产是多少元？",
+    "schema": "number",
+    "answer": null
+  },
+  {
+    "question": "德明利本报告的营业收入是多少元？",
+    "schema": "number",
+    "answer": null
+  },
+  {
+    "question": "德明利本报告归属于上市公司股东的净利润是多少元？",
+    "schema": "number",
+    "answer": null
+  },
+  {
+    "question": "华明装备本报告的营业收入是多少元？",
+    "schema": "number",
+    "answer": null
+  },
+  {
+    "question": "天顺股份本报告期末的总资产是多少元？",
+    "schema": "number",
+    "answer": null
+  },
+  {
+    "question": "指南针本报告归属于上市公司股东的净利润是多少元？",
+    "schema": "number",
+    "answer": null
+  },
+  {
+    "question": "德明利的董事长是谁？",
+    "schema": "name",
+    "answer": null
+  },
+  {
+    "question": "指南针的董事长是谁？",
+    "schema": "name",
+    "answer": null
+  },
+  {
+    "question": "指南针的总经理是谁？",
+    "schema": "name",
+    "answer": null
+  },
+  {
+    "question": "天顺股份的总经理丁治平在报告期内是否提交了辞职报告？",
+    "schema": "boolean",
+    "answer": null
+  },
+  {
+    "question": "威胜信息本报告期的研发投入占营业收入比例是否超过10%？",
+    "schema": "boolean",
+    "answer": null
+  },
+  {
+    "question": "德明利本报告披露的董事长和总经理分别是谁？",
+    "schema": "names",
+    "answer": null
+  },
+  {
+    "question": "贵州茅台本报告期的营业收入是多少元？",
+    "schema": "number",
+    "answer": null
+  },
+  {
+    "question": "比亚迪本报告期的营业收入是多少元？",
+    "schema": "number",
+    "answer": null
+  }
+]

@@ -1,0 +1,38 @@
+# PDF 解析
+pymupdf>=1.24.0
+pdfplumber>=0.11.0
+
+# 向量数据库
+faiss-cpu>=1.8.0
+
+# 深度学习框架（GPU 版本请根据 CUDA 版本选择，见 https://pytorch.org/get-started/locally/）
+# 本项目实测环境：torch 2.13.0+cu126（RTX 4060 Laptop 8GB）
+torch>=2.1.0
+
+# Embedding 模型（BGE-M3）+ Cross-Encoder Reranker
+sentence-transformers>=3.0.0
+
+# LLM API 调用（DeepSeek 兼容 OpenAI 格式）
+openai>=1.30.0
+
+# BM25 稀疏检索
+rank-bm25>=0.2.2
+
+# 中文分词（BM25 中文场景）
+jieba>=0.42.1
+
+# Web 界面
+gradio>=4.30.0
+
+# 数据处理
+numpy>=1.26.0
+pandas>=2.2.0
+
+# 环境变量管理
+python-dotenv>=1.0.0
+
+# 进度条
+tqdm>=4.66.0
+
+# 模型下载（国内镜像，替代 HuggingFace 直连）
+modelscope>=1.14.0
