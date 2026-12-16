@@ -25,16 +25,14 @@ v3 核心改进（相比 v2）：
 import re
 import numpy as np
 from dataclasses import dataclass, field
-from sentence_transformers import SentenceTransformer
 
 from src.config import (
-    EMBEDDING_MODEL_NAME,
-    EMBEDDING_DEVICE,
     PARENT_CHUNK_SIZE,
     SEMANTIC_BREAK_THRESHOLD,
     CHILD_SEMANTIC_THRESHOLD,
     TABLE_EMBED_MAX_CHARS,
 )
+from src.embedding.embedder import Embedder
 from src.utils.helpers import get_logger
 
 logger = get_logger("chunking")
@@ -96,7 +94,7 @@ class ChildChunk:
 # ── 表格行检测正则 ──────────────────────────────────────────
 
 _TABLE_ROW = re.compile(r'^\|.*\|$')
-_TABLE_SEP = re.compile(r'^\|[\s\-|]+\|$')
+_TABLE_SEP = re.compile(r'^\|(?=[\s|]*-)[\s\-|]+\|$')
 
 
 # ── 表格事实句生成 ──────────────────────────────────────────
@@ -297,14 +295,9 @@ class SemanticChunker:
         parents, children = chunker.chunk_document(pages, "狮头股份", "c37ac...")
     """
 
-    def __init__(self):
-        """加载 BGE-M3 模型（本地路径，约 2 秒）"""
-        logger.info(f"加载 Embedding 模型: {EMBEDDING_MODEL_NAME}")
-        self.model = SentenceTransformer(
-            EMBEDDING_MODEL_NAME,
-            device=EMBEDDING_DEVICE,
-        )
-        logger.info("模型加载完成 ✓")
+    def __init__(self, embedder: Embedder | None = None):
+        """使用项目统一的嵌入模型配置。"""
+        self.embedder = Embedder() if embedder is None else embedder
 
     def chunk_document(
         self,
@@ -329,6 +322,11 @@ class SemanticChunker:
         返回:
             (parent_chunks, child_chunks) 元组
         """
+        from src.pdf_loader.admission import require_chinese_text
+
+        if not pages:
+            return [], []
+        require_chinese_text((page.get("text") or "" for page in pages), minimum=1)
         # ── Step 1: 收集所有句子 ──
         all_sentences: list[Sentence] = []
         global_idx = 0
@@ -363,41 +361,24 @@ class SemanticChunker:
 
         logger.info(f"{company}: 共 {len(all_sentences)} 个句子，开始 embedding...")
 
-        # ── Step 2: 批量 embedding ──
-        # 关键：大表格截断后再 encode，防止 CUDA OOM
-        embed_texts = []
-        for s in all_sentences:
-            if len(s.text) > TABLE_EMBED_MAX_CHARS:
-                # 截断用于 embedding（完整文本保留在 s.text 中）
-                embed_texts.append(s.text[:TABLE_EMBED_MAX_CHARS])
-            else:
-                embed_texts.append(s.text)
-
-        embeddings = self.model.encode(
-            embed_texts,
-            batch_size=32,  # 减小 batch_size 进一步防止 OOM
-            show_progress_bar=True,
-            normalize_embeddings=True,
+        # 正文仍完整保存在句子里，嵌入阶段限制表格字符串的长度。
+        embeddings = self.embedder.encode(
+            [sentence.text for sentence in all_sentences],
+            show_progress=True,
+            max_chars=TABLE_EMBED_MAX_CHARS,
         )
+        for sentence, vector in zip(all_sentences, embeddings, strict=True):
+            sentence.embedding = vector
 
-        for i, emb in enumerate(embeddings):
-            all_sentences[i].embedding = emb
-
-        # ── Step 3: 计算相邻句子的余弦相似度 ──
-        similarities = []
-        for i in range(len(all_sentences) - 1):
-            sim = float(np.dot(
-                all_sentences[i].embedding,
-                all_sentences[i + 1].embedding,
-            ))
-            similarities.append(sim)
-
-        logger.info(
-            f"{company}: 相似度统计 → "
-            f"均值={np.mean(similarities):.3f}, "
-            f"中位数={np.median(similarities):.3f}, "
-            f"最小={np.min(similarities):.3f}"
-        )
+        # 句向量已归一化，按行计算相邻句子的内积。
+        similarities = np.einsum("ij,ij->i", embeddings[:-1], embeddings[1:])
+        if similarities.size:
+            logger.info(
+                f"{company}: 相似度统计 → "
+                f"均值={np.mean(similarities):.3f}, "
+                f"中位数={np.median(similarities):.3f}, "
+                f"最小={np.min(similarities):.3f}"
+            )
 
         # ── Step 4: Level 1 — 父块切分（阈值 0.5）──
         parent_breaks = [i for i, sim in enumerate(similarities) if sim < parent_threshold]
@@ -410,6 +391,7 @@ class SemanticChunker:
         parent_chunks: list[ParentChunk] = []
         child_chunks: list[ChildChunk] = []
         child_global_idx = 0
+        chunk_id_prefix = file_sha1 or company
 
         for p_idx, p_sents in enumerate(parent_groups):
             # 构建父块
@@ -417,7 +399,7 @@ class SemanticChunker:
             page_nums = sorted(set(s.page_num for s in p_sents))
 
             parent = ParentChunk(
-                parent_id=f"{company}_p{p_idx:04d}",
+                parent_id=f"{chunk_id_prefix}_p{p_idx:04d}",
                 text=parent_text,
                 company=company,
                 file_sha1=file_sha1,
@@ -437,7 +419,7 @@ class SemanticChunker:
                 child_pages = sorted(set(s.page_num for s in c_sents))
 
                 child = ChildChunk(
-                    child_id=f"{company}_c{child_global_idx:05d}",
+                    child_id=f"{chunk_id_prefix}_c{child_global_idx:05d}",
                     parent_id=parent.parent_id,
                     text=child_text,
                     company=company,

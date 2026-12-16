@@ -49,9 +49,9 @@ class TestParseNumber:
 
     def test_currency_symbol(self):
         """货币符号"""
-        assert parse_number("$1,234.5") == 1234.5
+        assert parse_number("￥1,234.5") == 1234.5
         assert parse_number("¥99.9") == 99.9
-        assert parse_number("€500") == 500.0
+        assert parse_number("¥500") == 500.0
 
     def test_chinese_unit_yi(self):
         """中文单位：亿"""
@@ -71,7 +71,7 @@ class TestParseNumber:
 
     def test_with_unit_suffix(self):
         """带单位后缀"""
-        assert parse_number("406,100,000 USD") == 406100000.0
+        assert parse_number("406,100,000 元") == 406100000.0
 
     def test_na_returns_none(self):
         """N/A → None"""
@@ -107,8 +107,8 @@ class TestParseBoolean:
         assert parse_boolean("否") == "no"
 
     def test_sentence_with_yes(self):
-        """'Yes, it did' → yes（取第一个词）"""
-        assert parse_boolean("Yes, it did") == "yes"
+        """'是，已披露' → yes（取第一个词）"""
+        assert parse_boolean("是，已披露") == "yes"
 
     def test_bool_type(self):
         assert parse_boolean(True) == "yes"
@@ -127,42 +127,42 @@ class TestParseBoolean:
 class TestParseName:
 
     def test_basic(self):
-        assert parse_name("John Smith") == "john smith"
+        assert parse_name("张三") == "张三"
 
     def test_trailing_punctuation(self):
-        assert parse_name("John Smith.") == "john smith"
+        assert parse_name("张三.") == "张三"
         assert parse_name("张三，") == "张三"
 
-    def test_already_lowercase(self):
-        assert parse_name("alice") == "alice"
+    def test_chinese_name(self):
+        assert parse_name("张三") == "张三"
 
 
 class TestParseNames:
 
     def test_comma_separated(self):
-        result = parse_names("Alice, Bob, Charlie")
-        assert result == ["alice", "bob", "charlie"]
+        result = parse_names("张三, 李四, 王五")
+        assert result == ["张三", "李四", "王五"]
 
     def test_chinese_comma(self):
         result = parse_names("李虎，杜铁军")
         assert result == ["李虎", "杜铁军"]
 
     def test_deduplication(self):
-        result = parse_names("Alice, alice, ALICE")
-        assert result == ["alice"]
+        result = parse_names("张三, 张三, 张三")
+        assert result == ["张三"]
 
     def test_with_reference_marks(self):
         """去掉 [1] [2] 引用标记"""
-        result = parse_names("Alice[1], Bob[2]")
-        assert result == ["alice", "bob"]
+        result = parse_names("张三[1], 李四[2]")
+        assert result == ["张三", "李四"]
 
-    def test_and_separator(self):
-        result = parse_names("Alice and Bob")
-        assert result == ["alice", "bob"]
+    def test_dunhao_separator(self):
+        result = parse_names("张三、李四")
+        assert result == ["张三", "李四"]
 
     def test_list_input(self):
-        result = parse_names(["Alice", "Bob"])
-        assert result == ["alice", "bob"]
+        result = parse_names(["张三", "李四"])
+        assert result == ["张三", "李四"]
 
 
 # ============================================================
@@ -173,7 +173,7 @@ class TestCompareValue:
 
     # ── number ──
     def test_number_exact(self):
-        assert compare_value("number", ["406100000.0"], "406,100,000 USD") == 1.0
+        assert compare_value("number", ["406100000.0"], "406,100,000 元") == 1.0
 
     def test_number_within_1_percent(self):
         """相对误差 < 1% → 满分"""
@@ -200,30 +200,30 @@ class TestCompareValue:
         assert compare_value("boolean", ["True"], "no") == 0.0
 
     def test_boolean_sentence(self):
-        assert compare_value("boolean", ["True"], "Yes, it did") == 1.0
+        assert compare_value("boolean", ["True"], "是，已披露") == 1.0
 
     # ── name ──
     def test_name_case_insensitive(self):
-        assert compare_value("name", ["John Smith"], "john smith") == 1.0
+        assert compare_value("name", ["陕国投A"], "陕国投a") == 1.0
 
     def test_name_trailing_dot(self):
-        assert compare_value("name", ["John Smith"], "John Smith.") == 1.0
+        assert compare_value("name", ["张三"], "张三.") == 1.0
 
     def test_name_wrong(self):
-        assert compare_value("name", ["John Smith"], "Jane Doe") == 0.0
+        assert compare_value("name", ["张三"], "李四") == 0.0
 
     # ── names (Jaccard) ──
     def test_names_perfect_match(self):
-        score = compare_value("names", ["Alice, Bob"], "Alice, Bob")
+        score = compare_value("names", ["张三, 李四"], "张三, 李四")
         assert score == 1.0
 
     def test_names_partial_overlap(self):
         """2/3 Jaccard"""
-        score = compare_value("names", ["CEO, CFO"], "CEO, CFO, CTO")
+        score = compare_value("names", ["董事长、总经理"], "董事长、总经理、财务总监")
         assert abs(score - 2/3) < 0.01
 
     def test_names_no_overlap(self):
-        score = compare_value("names", ["Alice"], "Bob")
+        score = compare_value("names", ["张三"], "李四")
         assert score == 0.0
 
     # ── N/A 防幻觉 ──

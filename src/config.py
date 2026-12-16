@@ -9,31 +9,22 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# 加载 .env 文件中的环境变量
-load_dotenv()
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
 
-# ============================================================
-# 项目路径
-# ============================================================
-PROJECT_ROOT = Path(__file__).parent.parent  # 项目根目录
-DATA_DIR = PROJECT_ROOT / "data" / "raw_pdfs"  # 原始 PDF 存放目录
-PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"  # 预处理缓存目录
-INDEX_DIR = PROJECT_ROOT / "index"  # FAISS 索引存放目录
-LOG_DIR = PROJECT_ROOT / "logs"  # 日志目录
+def configured_path(name: str, default: Path) -> Path:
+    value = Path(os.getenv(name, str(default))).expanduser()
+    return (PROJECT_ROOT / value).resolve()
 
-# 切片输出目录（Phase 3 生成的父子块数据存放处）
-CHUNKS_DIR = PROJECT_ROOT / "data" / "processed" / "chunks"
-
-# ── ERC 英文评测专用路径（Phase 9）──
-# 与中文年报完全隔离，互不干扰
-ERC_DATA_DIR = PROJECT_ROOT / "data" / "erc_pdfs"          # 20 份英文年报 PDF
-ERC_PROCESSED_DIR = PROJECT_ROOT / "data" / "erc_processed" # 英文解析缓存
-ERC_CHUNKS_DIR = PROJECT_ROOT / "data" / "erc_processed" / "chunks"  # 英文切片
-ERC_INDEX_DIR = PROJECT_ROOT / "index_erc"                  # 英文独立索引
+WORK_DIR = configured_path("RAG_WORK_DIR", PROJECT_ROOT)
+DATA_DIR = configured_path("RAG_ZH_PDF_DIR", PROJECT_ROOT / "data" / "raw_pdfs")
+PROCESSED_DIR = WORK_DIR / "data" / "processed"
+INDEX_DIR = WORK_DIR / "index"
+LOG_DIR = WORK_DIR / "logs"
+CHUNKS_DIR = PROCESSED_DIR / "chunks"
 
 # 确保必要目录存在
-for d in [PROCESSED_DIR, INDEX_DIR, LOG_DIR, CHUNKS_DIR,
-          ERC_PROCESSED_DIR, ERC_CHUNKS_DIR, ERC_INDEX_DIR]:
+for d in (PROCESSED_DIR, INDEX_DIR, LOG_DIR, CHUNKS_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
 # ============================================================
@@ -41,18 +32,14 @@ for d in [PROCESSED_DIR, INDEX_DIR, LOG_DIR, CHUNKS_DIR,
 # ============================================================
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 DEEPSEEK_BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-chat")
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-flash")
 
 # ============================================================
 # Embedding 模型配置（BGE-M3）
 # ============================================================
-# 使用 ModelScope 下载到本地的模型路径（避免每次联网从 HuggingFace 拉取）
-# 如果换电脑或重新下载，需要更新这个路径
-EMBEDDING_MODEL_NAME = os.getenv(
-    "EMBEDDING_MODEL",
-    r"C:\Users\刘子俊\.cache\modelscope\models\BAAI--bge-m3\snapshots\master",
-)
-EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cuda")  # 默认用 GPU（RTX 4060 Laptop）
+# 可用模型仓库标识、本地目录或离线验证用的 hashing-char-ngram-v1
+EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
+EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "auto")
 EMBEDDING_DIM = 1024  # BGE-M3 输出向量维度是 1024
 
 # ============================================================

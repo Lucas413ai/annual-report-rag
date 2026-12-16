@@ -22,7 +22,8 @@ import time
 import logging
 from typing import Optional
 
-from openai import OpenAI
+from openai import APIConnectionError, APIStatusError, OpenAI
+from urllib.parse import urlsplit
 
 from src.config import (
     DEEPSEEK_API_KEY,
@@ -50,9 +51,8 @@ SYSTEM_PROMPT = """你是一个严谨的企业年报问答助手。你必须**�
    - 是否类问题：回答"是"或"否"
    - 多个名称/项目：用逗号分隔列出，每个名称只写纯姓名不加头衔
 4. 引用标注规则（极其重要，宁缺毋滥）：
-   - 只标注【唯一一个】最直接支撑答案的资料编号，用 [编号] 标在答案后，如 [1]。
-     绝大多数题目只需要 1 条引用；只有在答案明确需要合并两处信息时才允许 2 条，
-     绝对不要超过 2 条。多余的引用会被当作噪声扣分。
+   - 常规问题标注最直接的资料编号，例如 [1]。需要合并两处信息时分别引用。
+     跨公司比较须按本题的公司范围逐家引用。
    - 【摘要页优先铁律】：问营业收入、净利润、总资产、财务指标等数字时，
      如果资料里既有"主要会计数据和财务指标"摘要（通常在报告前部，含"主要会计数据"
      "营业收入""归属于上市公司股东的净利润""总资产"等字样的小节），又有后部的
@@ -69,67 +69,10 @@ SYSTEM_PROMPT = """你是一个严谨的企业年报问答助手。你必须**�
 5. 严格按照下面的输出格式，不要输出任何多余内容：
 
 【答案】<你的答案>[引用编号]
-【引用】<答案直接依据的资料编号，1~2个，用逗号分隔，如 1>"""
-
-
-# ============================================================
-# 英文 Prompt 模板（ERC 英文评测专用）
-# ============================================================
-# 评测题是英文的，必须用英文 Prompt，否则 LLM 可能中英混答导致评分失败。
-# 输出格式与中文模板保持一致（ANSWER / REFERENCES），方便统一解析。
-# 关键：严格按题型约束答案格式，对齐 Enterprise RAG Challenge 的评分规则：
-#   - number: 只输出纯数字（不要千分位逗号、不要单位）
-#   - boolean: 只输出 yes/no
-#   - name/names: 输出准确名称（names 用逗号分隔）
-SYSTEM_PROMPT_EN = """You are an expert annual-report financial analyst. Answer the question using the [REFERENCES] below.
-
-THINKING PROCESS (follow this order):
-1. SCAN: Read through all references looking for data relevant to the question (financial figures, company names, metrics). Ignore garbled text fragments (e.g. "Cashflowsfro、Netincome、Adjustmentsto" — these are broken table extractions, NOT readable data).
-2. EXTRACT: If you find relevant data with CLEAR, COMPLETE numbers, extract the answer. A valid extraction requires: (a) an identifiable row/line label, AND (b) a specific numerical value next to it.
-3. REJECT: Output N/A if the references lack clear, complete data for the asked entity/metric/period. Garbled fragments, partial headers without numbers, table-of-contents entries, and appendix listings do NOT constitute valid evidence. When your answer is N/A, do NOT cite any references — leave the citation line empty.
-
-IMPORTANT RULES:
-- The company name in the question may appear differently in references (abbreviation, ticker, or partial name). Match by context, not exact string. Example: "MITSUI O.S.K. LINES" may appear as "MOL" or "MITSUI".
-- Financial tables often state amounts "in millions" or "in thousands" — read the unit header and convert to the FULL number. Example: table says "Net income: 88.1 (in millions)" → answer is 88100000.
-- For comparison questions (which company had higher X):
-  * You MUST extract an actual NUMERICAL value of X for at least TWO of the listed companies before comparing and giving an answer.
-  * If you can only find valid data for zero or one company, output N/A — do NOT guess or compare with incomplete data.
-  * Garbled text, table-of-contents pages, appendix/index pages, or table headers WITHOUT numbers do NOT count as valid data.
-  * "Free cash flow" (FCF) may not appear as a single line item. If not explicitly stated, calculate: Net cash from operating activities − Capital expenditures (purchases of property/equipment). Both are in the Consolidated Statement of Cash Flows.
-- CRITICAL on data source: "total revenue" / "revenue" / "total assets" questions want the REPORTED figure from the formal Consolidated Statement of Income / Balance Sheet. Do NOT use the front-page "highlights" / "by numbers" box — those often show ADJUSTED (non-GAAP) figures (frequently marked with an asterisk like "Revenue*") which differ from reported totals. When in doubt between a highlight box and a formal financial statement, TRUST THE FORMAL STATEMENT.
-- Read the exact ROW label and the exact COLUMN (year). Financial tables have many similar rows (gross / net / total / accumulated) and multiple year columns — verify you took the right row AND the right year before answering.
-
-OUTPUT FORMAT by question type:
-- number: plain number, NO thousand separators, NO units, NO currency symbols. Example: 1560000000
-- name: the company/person name ONLY, no titles. Example: "MITSUI O.S.K. LINES"
-- names: comma-separated names, each name ONLY.
-- boolean: yes or no
-
-CITATION RULES (critical for scoring):
-- Cite ONLY the reference(s) that contain the ACTUAL numerical data or name you used to answer.
-- Do NOT cite pages that only have company descriptions, table-of-contents entries, appendix listings, or narrative text without the specific figure.
-- For comparison questions: cite exactly ONE reference per company whose data you compared (2 companies → 2 refs max, 3 companies → still max 2 refs, pick the most important).
-- For single-value questions: cite exactly ONE reference — the page with the number.
-- When your answer is N/A: leave the citation line EMPTY (no numbers at all).
-
-OUTPUT strictly in this format, nothing else.
-- Put ONLY the answer on the 【答案】 line — do NOT append any bracket/marker after it.
-- Put the 1-2 reference NUMBERS (just digits) on the 【引用】 line.
-
-【答案】<your answer, nothing after it>
-【引用】<1-2 reference numbers, comma-separated, e.g. 1 or 2,5>"""
+【引用】<答案直接依据的资料编号，用逗号分隔，如 1,2>"""
 
 
 # 单个上下文块的最大长度（字符）。
-# ★ 历史教训：
-#   1200 → MITSUI 财务表（4943字符）的 Total assets 在字符 2548 被截断 → 答错
-#   2500 → Shareholders' equity 在字符 3304 仍被截断 → 答错
-#   4000 → 勉强覆盖，但本质上是"碰运气"
-# ★ 现在的策略：不做有效截断。
-#   最长父块约 7500 字符，9 块 × 7500 ≈ 67500 字符 ≈ 40K tokens，
-#   DeepSeek 上下文 128K，用了不到 1/3，完全安全。
-#   保留 15000 上限纯粹是防御性措施（防解析 bug 产生的异常超长块），
-#   正常数据不会触发。
 MAX_CONTEXT_CHARS = 15000
 
 # 引用数量硬上限：评测里每条错误引用扣 0.1，引用越多越容易踩雷。
@@ -140,12 +83,12 @@ MAX_REFERENCES = 2
 
 
 # ============================================================
-# 数字解粘连（De-clumping）—— 英文年报表格修复
+# 数字解粘连（De-clumping）—— 财务表格文本修复
 # ============================================================
-# 背景：英文年报（如 TransUnion 10-K）的财务表多为"无框线表"，
+# 背景：部分财务表格没有可识别的边框，
 # PyMuPDF 的 find_tables() 默认靠线条识别，识别不到 → 表格退化成纯文本，
 # 同一行的多个数字单元格被首尾焊死，例如：
-#     "$0.92$0.90$0.56"  →  应为 "$0.92 $0.90 $0.56"
+#     "￥0.92￥0.90￥0.56"  →  应为 "￥0.92 ￥0.90 ￥0.56"
 #     "4.20 %2.87 %"     →  应为 "4.20 % 2.87 %"
 #     "306.7189.3181.2"  →  应为 "306.7 189.3 181.2"
 # LLM 看到焊死的数字读不出答案，会误判为 N/A。
@@ -153,12 +96,12 @@ MAX_REFERENCES = 2
 # 这个函数在【喂给 LLM 之前】把焊死的数字切开。
 # 关键约束：必须保守——绝不破坏本来就正常的数字（62% 的块是正常的）。
 # 因此只处理三类"绝对不会出现在正常单个数字里"的形态：
-#   1. 一个数字紧跟 $（新金额起点）
+#   1. 一个数字紧跟 ￥（新金额起点）
 #   2. 一个 % 紧跟数字（新百分比起点）
 #   3. 含 ≥2 个小数点的纯数字串（正常数字永远只有 1 个小数点）
 
-# 形态1：数字后紧跟 $，如 "$0.92$0.90" 中第二个 $ 前的 "2"
-_CLUMP_CURRENCY = re.compile(r'(\d)(\$)')
+# 形态1：数字后紧跟 ￥，如 "￥0.92￥0.90" 中第二个 ￥ 前的 "2"
+_CLUMP_CURRENCY = re.compile(r'(\d)([¥￥$])')
 # 形态2：% 后紧跟数字，如 "4.20 %2.87" 中的 "%2"
 _CLUMP_PERCENT = re.compile(r'(%)\s*(\d)')
 # 形态3：含至少 2 个小数点的纯数字串（一定是多个数字粘连）
@@ -202,7 +145,7 @@ def declump_numbers(text: str) -> str:
         return text
     # 形态3 先处理（用函数替换，逐个切开多小数点串）
     text = _CLUMP_MULTI_DOT.sub(lambda m: _split_multi_dot(m.group(1)), text)
-    # 形态1：数字后补空格再接 $
+    # 形态1：数字后补空格再接 ￥
     text = _CLUMP_CURRENCY.sub(r'\1 \2', text)
     # 形态2：% 与后面的数字之间补空格
     text = _CLUMP_PERCENT.sub(r'\1 \2', text)
@@ -239,14 +182,16 @@ class QAGenerator:
             temperature: 生成温度（默认 0.1，低温度让答案更确定、更少幻觉）
             max_tokens: 最大生成 token 数
             max_retries: API 调用失败时的最大重试次数
-            lang: 语言，"zh"=中文 Prompt，"en"=英文 Prompt（ERC 评测用）
+            lang: 中文年报生成参数，支持 "zh"
             thinking: 是否开启 DeepSeek 思考模式（默认 False）。
                       开启后模型会先输出推理链再给答案，引用判断更精准，
                       但 token 消耗约增加 5~8 倍、速度变慢。
                       适合对引用准确率要求高、且不在乎成本的场景。
         """
+        if lang != "zh":
+            raise ValueError("中文年报答案生成仅支持 lang='zh'。")
         # 检查 API Key，缺失时给出明确报错（而不是让 OpenAI 客户端抛一个难懂的错）
-        if not DEEPSEEK_API_KEY:
+        if not DEEPSEEK_API_KEY or DEEPSEEK_API_KEY == "your_api_key_here":
             raise ValueError(
                 "未配置 DEEPSEEK_API_KEY！请在项目根目录的 .env 文件中设置。\n"
                 "获取地址：https://platform.deepseek.com/api_keys"
@@ -258,8 +203,7 @@ class QAGenerator:
         self.max_retries = max_retries
         self.lang = lang
         self.thinking = thinking
-        # 根据语言选择系统 Prompt（中英评测各用一套，避免中英混答）
-        self.system_prompt = SYSTEM_PROMPT_EN if lang == "en" else SYSTEM_PROMPT
+        self.system_prompt = SYSTEM_PROMPT
 
         # OpenAI 兼容客户端——DeepSeek 的 API 格式与 OpenAI 完全一致，
         # 所以直接用 openai 库，只需把 base_url 指向 DeepSeek 即可。
@@ -270,6 +214,7 @@ class QAGenerator:
             api_key=DEEPSEEK_API_KEY,
             base_url=DEEPSEEK_BASE_URL,
             timeout=60.0,
+            max_retries=0,
         )
 
         logger.info(
@@ -282,7 +227,9 @@ class QAGenerator:
     # 对外主接口
     # ──────────────────────────────────────────────
 
-    def generate(self, query: str, parent_contexts: list[dict]) -> dict:
+    def generate(
+        self, query: str, parent_contexts: list[dict], *, comparison_companies: list[str] | tuple = (),
+    ) -> dict:
         """
         基于检索到的父块上下文生成答案。
 
@@ -316,6 +263,13 @@ class QAGenerator:
 
         # ── Step 1: 构建 Prompt ──
         prompt = self._build_prompt(query, parent_contexts)
+        if comparison_companies:
+            names = "、".join(comparison_companies)
+            prompt += (
+                f"\n本题引用规则：分别核对 {names} 的对应报告期与指标。"
+                f"逐家引用原文，每家优先给出一条资料编号，本题最多 {len(comparison_companies)} 条。"
+                "某一家缺少对应证据时，返回 N/A。"
+            )
 
         # ── Step 2: 调用 LLM（失败自动重试一次）──
         raw_response, usage = self._call_llm(prompt)
@@ -336,22 +290,28 @@ class QAGenerator:
             usage = self._merge_usage(usage, usage2)
             answer, cited_indices = self._parse_response(raw_response)
 
-        # 重试后还是解析不出来 → 兜底：把整个返回当答案，避免彻底失败
+        invalid_response = answer is None
         if answer is None:
-            logger.error("[QAGenerator] 二次解析仍失败，使用原始返回作为答案")
-            answer = raw_response.strip()
+            logger.error("[QAGenerator] 二次解析仍失败")
+            answer = "N/A"
             cited_indices = []
 
         # ── Step 4: 把引用编号映射成具体的 PDF 引用（SHA1 + 页码）──
-        references = self._build_references(cited_indices, parent_contexts)
+        limit = len(comparison_companies) if comparison_companies else MAX_REFERENCES
+        references = self._build_references(cited_indices, parent_contexts, limit)
 
         # ── Step 4.5: N/A 答案强制清空引用 ──
         # 评分规则：N/A 题的标准引用池通常为空，引用任何上下文都会扣分。
         # LLM 答 N/A 时仍可能"好心"引用一堆无关上下文 → 每条错误引用扣 0.1。
         # 代码层面强制清空，比指望 Prompt 约束更可靠。
-        if self._strip_citations(answer).strip().lower() in ("n/a", "na"):
+        value = self._strip_citations(answer).strip()
+        if not references or value.lower() in ("", "n/a", "na"):
+            answer = "N/A"
             references = []
             cited_indices = []
+        else:
+            cited_indices = list(dict.fromkeys(ref["cited_index"] for ref in references))
+            answer = value + "".join(f"[{idx}]" for idx in cited_indices)
 
         elapsed = time.time() - start
         logger.info(
@@ -362,6 +322,8 @@ class QAGenerator:
         return {
             "answer": answer,
             "value": self._strip_citations(answer),
+            "status": "error" if invalid_response else ("answered" if references else "insufficient_evidence"),
+            "reason": "invalid_model_response" if invalid_response else "",
             "cited_indices": cited_indices,
             "references": references,
             "prompt": prompt,
@@ -385,7 +347,7 @@ class QAGenerator:
 
         for i, p in enumerate(parent_contexts, start=1):
             text = p.get("text", "").strip()
-            # 数字解粘连：英文年报表格的数字常被焊死（如 "$0.92$0.90"），
+            # 分开 PDF 抽取时被粘连的数字（如 "￥0.92￥0.90"），
             # 喂给 LLM 前先切开，否则 LLM 读不出数字会误判 N/A。
             # 只处理绝不可能是正常数字的形态，对正常文本无副作用。
             text = declump_numbers(text)
@@ -417,39 +379,25 @@ class QAGenerator:
         last_error = None
         for attempt in range(1, self.max_retries + 1):
             try:
-                # ── 根据是否开启思考模式，构建不同的请求参数 ──
-                # 两种模式的差异（已通过最小化 API 测试验证）：
-                #   非思考：extra_body 用旧参数 enable_thinking=False，直接给答案
-                #   思考：  extra_body 用新参数 thinking.type=enabled，
-                #           推理链放在 message.reasoning_content，最终答案仍在
-                #           message.content（所以现有解析逻辑无需改动）。
-                #           思考模式下 temperature 会被忽略（不报错但不生效），
-                #           因此思考模式不传 temperature，避免误导。
                 api_kwargs = {
                     "model": self.model,
                     "messages": [
-                        # system 里放规则，user 里放资料+问题
                         {"role": "system", "content": self.system_prompt},
                         {"role": "user", "content": prompt},
                     ],
+                    "max_tokens": max(self.max_tokens * 4, 8192) if self.thinking else self.max_tokens,
                 }
-                if self.thinking:
-                    # 思考模式：推理链 + 答案共用 max_tokens，推理可能很长，
-                    # 把上限放大到至少 8192，防止推理还没结束答案就被截断。
-                    api_kwargs["max_tokens"] = max(self.max_tokens * 4, 8192)
-                    api_kwargs["extra_body"] = {"thinking": {"type": "enabled"}}
-                else:
-                    # 非思考模式：保持原有行为（低温度 + 显式关闭思考）
+                if not self.thinking:
                     api_kwargs["temperature"] = self.temperature
-                    api_kwargs["max_tokens"] = self.max_tokens
+                if urlsplit(DEEPSEEK_BASE_URL).hostname == "api.deepseek.com":
                     api_kwargs["extra_body"] = {
-                        "chat_template_kwargs": {"enable_thinking": False}
+                        "thinking": {"type": "enabled" if self.thinking else "disabled"}
                     }
 
                 response = self.client.chat.completions.create(**api_kwargs)
                 # 最终答案始终在 content 字段（思考模式的推理链在 reasoning_content，
                 # 不参与答案解析，因此这里取 content 对两种模式都正确）。
-                raw = response.choices[0].message.content.strip()
+                raw = (response.choices[0].message.content or "").strip()
                 usage = {
                     "prompt_tokens": getattr(response.usage, "prompt_tokens", 0),
                     "completion_tokens": getattr(response.usage, "completion_tokens", 0),
@@ -457,18 +405,15 @@ class QAGenerator:
                 }
                 return raw, usage
 
-            except Exception as e:
-                last_error = e
-                # 429 = 限流，是最常见的可恢复错误，退避后重试
-                wait = 2 ** attempt  # 2s, 4s, 8s ...
-                logger.warning(
-                    f"[QAGenerator] API 调用失败 (第{attempt}次): {e}，{wait}s 后重试"
-                )
+            except (APIConnectionError, APIStatusError) as error:
+                last_error = error
+                if isinstance(error, APIStatusError) and error.status_code not in (408, 429) and error.status_code < 500:
+                    raise
                 if attempt < self.max_retries:
-                    time.sleep(wait)
+                    logger.warning("模型请求暂时失败（第 %s 次），准备重试", attempt)
+                    time.sleep(min(2 ** attempt, 8))
 
-        # 所有重试都失败 → 抛出，让上层决定怎么处理
-        raise RuntimeError(f"DeepSeek API 调用连续失败 {self.max_retries} 次: {last_error}")
+        raise RuntimeError(f"模型服务在 {self.max_retries} 次尝试后仍不可用") from last_error
 
     # ──────────────────────────────────────────────
     # 响应解析
@@ -542,7 +487,7 @@ class QAGenerator:
     # ──────────────────────────────────────────────
 
     def _build_references(
-        self, cited_indices: list[int], parent_contexts: list[dict]
+        self, cited_indices: list[int], parent_contexts: list[dict], max_references: int = MAX_REFERENCES,
     ) -> list[dict]:
         """把引用编号（1-based）映射成具体的 PDF 引用信息。
 
@@ -560,42 +505,31 @@ class QAGenerator:
           多出来的大多是噪声页，白白扣分。这里设一个硬上限 MAX_REFERENCES，
           超出部分直接截断（保留排在前面的、即 LLM 最先标注的、通常更相关）。
         """
-        references = []
-        seen = set()  # 去重：同一个 (sha1, page) 只记一次
+        available = []
+        for idx in dict.fromkeys(cited_indices):
+            if not 1 <= idx <= len(parent_contexts):
+                continue
+            parent = parent_contexts[idx - 1]
+            digest = parent.get("file_sha1", "")
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", digest):
+                continue
+            pages = self._extract_hit_pages(parent) or parent.get("page_nums") or []
+            for order, page in enumerate(pages):
+                if type(page) is int and page >= 0:
+                    available.append((order, idx, digest.lower(), page, parent.get("company", "")))
 
-        for idx in cited_indices:
-            # 达到上限就停，避免引用过多被扣分
-            if len(references) >= MAX_REFERENCES:
+        seen = set()
+        result = []
+        for _, idx, digest, page, company in sorted(available, key=lambda row: row[0]):
+            if (digest, page) in seen:
+                continue
+            seen.add((digest, page))
+            result.append({
+                "pdf_sha1": digest, "page_index": page, "company": company, "cited_index": idx,
+            })
+            if len(result) == max_references:
                 break
-
-            # 编号是 1-based，列表是 0-based
-            pos = idx - 1
-            if pos < 0 or pos >= len(parent_contexts):
-                continue  # LLM 可能瞎编了不存在的编号，跳过
-
-            p = parent_contexts[pos]
-            sha1 = p.get("file_sha1", "")
-            company = p.get("company", "")
-
-            # ★ 优先用命中子块的页码（精准），fallback 到父块全部页
-            hit_pages = self._extract_hit_pages(p)
-            pages = hit_pages if hit_pages else (p.get("page_nums", []) or [0])
-
-            for page in pages:
-                if len(references) >= MAX_REFERENCES:
-                    break
-                key = (sha1, page)
-                if key in seen:
-                    continue
-                seen.add(key)
-                references.append({
-                    "pdf_sha1": sha1,
-                    "page_index": int(page),
-                    "company": company,
-                    "cited_index": idx,  # 记录是哪个编号引用的，方便溯源
-                })
-
-        return references
+        return result
 
     @staticmethod
     def _extract_hit_pages(parent_block: dict) -> list[int]:

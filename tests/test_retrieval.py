@@ -115,21 +115,21 @@ class TestDeclumpNumbers:
     """LLM 上下文中的数字粘连修复"""
 
     def test_currency_clump(self):
-        """货币符号粘连: '$0.92$0.90' → '$0.92 $0.90'"""
-        text = "EPS was $0.92$0.90$0.56 per share"
+        """货币符号粘连: '￥0.92￥0.90' → '￥0.92 ￥0.90'"""
+        text = "基本每股收益为￥0.92￥0.90￥0.56 元"
         result = declump_numbers(text)
-        assert "$0.92 " in result or "$0.92$" not in result
+        assert "￥0.92 " in result or "￥0.92￥" not in result
 
     def test_percent_clump(self):
         """百分号后接数字: '15.2%12.8%' → '15.2% 12.8%'"""
-        text = "growth rate 15.2%12.8% respectively"
+        text = "增速分别为15.2%12.8%"
         result = declump_numbers(text)
         # 至少不应该完全粘连
         assert "15.2%" in result
 
     def test_normal_text_safe(self):
         """正常文本零副作用"""
-        text = "The revenue was $1,234.56 million in 2024."
+        text = "2024年营业收入为1,234.56万元。"
         result = declump_numbers(text)
         assert result == text
 

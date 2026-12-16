@@ -34,9 +34,11 @@ from tqdm import tqdm
 # 把项目根目录加入 sys.path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from src.config import CHUNKS_DIR, INDEX_DIR, EMBEDDING_DIM, BM25_K1, BM25_B
+from src.config import CHUNKS_DIR, DATA_DIR, INDEX_DIR, BM25_K1, BM25_B
 from src.embedding.embedder import Embedder
+from src.pdf_loader.admission import chinese_report_files
 from src.utils.helpers import get_logger
+from src.utils.report_metadata import explicit_report_year
 
 logger = get_logger("run_indexing")
 
@@ -44,44 +46,52 @@ logger = get_logger("run_indexing")
 # ============================================================
 # 第一步：加载所有公司的子块数据
 # ============================================================
-def load_all_chunks() -> tuple[list[dict], list[dict], dict[str, str]]:
-    """
-    从 data/processed/chunks/ 读取 11 家公司的子块、父块、映射。
+def active_reports() -> dict[str, str]:
+    """Identify the source filenames by content hash after PDF admission checks."""
+    return chinese_report_files(DATA_DIR)
 
-    返回:
-        all_children: 所有子块列表（保持顺序，FAISS 中的行号就是下标）
-        all_parents: 所有父块列表
-        all_mapping: {child_id: parent_id} 全局映射
-    """
-    # 找到所有 *_children.json 文件
+
+def load_all_chunks(active: dict[str, str] | None = None) -> tuple[list[dict], list[dict], dict[str, str]]:
+    """Read child chunks, parent chunks and their mappings for the current reports."""
+    if active is None:
+        active = active_reports()
     children_files = sorted(CHUNKS_DIR.glob("*_children.json"))
+    selected = {}
+    for path in children_files:
+        with path.open(encoding="utf-8") as stream:
+            children = json.load(stream)
+        digests = {child.get("file_sha1") for child in children}
+        if len(digests) != 1:
+            continue
+        digest = next(iter(digests))
+        if digest in active and (digest not in selected or path.stem == f"{digest}_children"):
+            selected[digest] = path, children
 
-    if not children_files:
-        logger.error(f"在 {CHUNKS_DIR} 找不到任何 *_children.json 文件！")
-        logger.error("请先运行 Phase 3: python run_chunking.py")
-        sys.exit(1)
+    missing = [name for digest, name in active.items() if digest not in selected]
+    if missing:
+        raise ValueError(f"请先运行 python run_chunking.py。缺少当前版本的切片：{'、'.join(missing)}")
 
     all_children = []
     all_parents = []
     all_mapping = {}
 
-    logger.info(f"找到 {len(children_files)} 家公司的切片数据")
+    logger.info("读取 %d 份中文年报的切片", len(selected))
 
-    for cf in children_files:
+    for digest, (cf, children) in sorted(selected.items()):
         # 从文件名推断公司名和对应文件
-        company = cf.stem.replace("_children", "")
+        company = cf.stem.removesuffix("_children")
         parents_file = CHUNKS_DIR / f"{company}_parents.json"
         mapping_file = CHUNKS_DIR / f"{company}_mapping.json"
 
         # 读取子块
-        with open(cf, "r", encoding="utf-8") as f:
-            children = json.load(f)
         all_children.extend(children)
 
         # 读取父块
         if parents_file.exists():
             with open(parents_file, "r", encoding="utf-8") as f:
                 parents = json.load(f)
+            if any(parent.get("file_sha1") != digest for parent in parents):
+                raise ValueError(f"父块与报告指纹不一致，请重跑切片：{parents_file}")
             all_parents.extend(parents)
         else:
             logger.warning(f"{company}: 找不到父块文件 {parents_file}")
@@ -121,7 +131,7 @@ def build_faiss_index(children: list[dict], embedder: Embedder) -> faiss.Index:
     logger.info("=" * 60)
     logger.info("开始 BGE-M3 向量化...")
     logger.info(f"  子块总数: {len(children)}")
-    logger.info(f"  向量维度: {EMBEDDING_DIM}")
+    logger.info(f"  向量维度: {embedder.dim}")
     logger.info(f"  预计耗时: ~{len(children) / 64 * 10 / 60:.0f} 分钟（CPU）")
     logger.info("=" * 60)
 
@@ -137,7 +147,7 @@ def build_faiss_index(children: list[dict], embedder: Embedder) -> faiss.Index:
 
     # 构建 FAISS 索引
     # IndexFlatIP = Flat Index with Inner Product（内积/点积搜索）
-    index = faiss.IndexFlatIP(EMBEDDING_DIM)
+    index = faiss.IndexFlatIP(embedder.dim)
 
     # 把向量加入索引（FAISS 要求 contiguous float32 数组）
     vectors = np.ascontiguousarray(vectors, dtype=np.float32)
@@ -161,7 +171,7 @@ def build_bm25_index(children: list[dict]) -> tuple[BM25Okapi, list[list[str]]]:
     - 两者互补 → 混合检索效果 > 单一检索
 
     中文分词用 jieba：
-    - 英文天然用空格分词，中文没有空格，需要分词器
+    - 中文指标通常没有空格分隔，需要分词器
     - jieba 是最常用的中文分词库
 
     返回:
@@ -202,6 +212,8 @@ def save_all(
     bm25: BM25Okapi,
     tokenized_corpus: list[list[str]],
     embed_time: float,
+    embedding_model: str,
+    report_filenames: dict[str, str],
 ):
     """
     将所有索引和元数据保存到 index/ 目录。
@@ -212,7 +224,7 @@ def save_all(
 
     # 1. FAISS 索引
     faiss_path = INDEX_DIR / "faiss.index"
-    faiss.write_index(faiss_index, str(faiss_path))
+    faiss.serialize_index(faiss_index).tofile(faiss_path)
     logger.info(f"  ✓ faiss.index ({faiss_path.stat().st_size / 1024 / 1024:.1f} MB)")
 
     # 2. 子块元数据（不存 text，text 在父块里通过映射找）
@@ -258,10 +270,14 @@ def save_all(
     # 6. 索引元信息（记录构建时间、参数等，方便追溯）
     index_meta = {
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "corpus_language": "zh",
+        "report_sha1s": sorted({child["file_sha1"] for child in children}),
+        "report_years": {digest: explicit_report_year(name) for digest, name in report_filenames.items()},
         "num_children": len(children),
         "num_parents": len(parents),
         "num_mappings": len(mapping),
-        "embedding_dim": EMBEDDING_DIM,
+        "embedding_dim": int(faiss_index.d),
+        "embedding_model": embedding_model,
         "faiss_vectors": faiss_index.ntotal,
         "bm25_k1": BM25_K1,
         "bm25_b": BM25_B,
@@ -277,7 +293,7 @@ def save_all(
 # ============================================================
 # 验证：确认索引可以正常工作
 # ============================================================
-def verify_index():
+def verify_index(embedder: Embedder | None = None):
     """
     加载已构建的索引，做一个简单的搜索测试。
     确认 FAISS + BM25 都能正常返回结果。
@@ -304,12 +320,12 @@ def verify_index():
 
     # 加载 FAISS 并做测试搜索
     logger.info("\n  测试 FAISS 搜索...")
-    index = faiss.read_index(str(INDEX_DIR / "faiss.index"))
+    index = faiss.deserialize_index(np.fromfile(INDEX_DIR / "faiss.index", dtype=np.uint8))
     logger.info(f"    索引向量数: {index.ntotal}")
 
     # 用一条查询做测试
     test_query = "公司2024年营业收入是多少"
-    embedder = Embedder()
+    embedder = embedder or Embedder()
     query_vec = embedder.encode_single(test_query).reshape(1, -1)
     query_vec = np.ascontiguousarray(query_vec, dtype=np.float32)
 
@@ -355,13 +371,13 @@ def verify_index():
 def main():
     # 如果带 --verify 参数，只做验证
     if "--verify" in sys.argv:
-        verify_index()
-        return
+        raise SystemExit(0 if verify_index() else 1)
 
     total_start = time.time()
 
     # ── Step 1: 加载所有子块 ──
-    children, parents, mapping = load_all_chunks()
+    reports = active_reports()
+    children, parents, mapping = load_all_chunks(reports)
 
     # ── Step 2: BGE-M3 向量化 + FAISS ──
     embedder = Embedder()
@@ -381,6 +397,8 @@ def main():
         bm25=bm25,
         tokenized_corpus=tokenized_corpus,
         embed_time=embed_time,
+        embedding_model=embedder.model_path,
+        report_filenames=reports,
     )
 
     total_time = time.time() - total_start
@@ -395,7 +413,7 @@ def main():
 
     # ── Step 5: 自动验证 ──
     logger.info("\n自动验证索引...")
-    verify_index()
+    verify_index(embedder)
 
 
 if __name__ == "__main__":

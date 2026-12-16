@@ -15,14 +15,14 @@ Cross-Encoder 重排序器（Reranker）
 - Cross-Encoder 逐对打分 → 按分数降序 → 取 Top-N 作为 LLM 上下文
 - GPU 上 25 个候选 < 1 秒，完全可接受
 
-模型：BAAI/bge-reranker-v2-m3（中英文都支持，与 BGE-M3 同系列）
+模型：BAAI/bge-reranker-v2-m3（用于中文年报段落排序）
 """
 
 import time
 import logging
 from typing import Optional
 
-from sentence_transformers import CrossEncoder
+from src.embedding.embedder import resolve_device
 
 from src.config import RERANKER_MODEL_NAME, RERANK_TOP_N, EMBEDDING_DEVICE, RERANKER_MAX_LENGTH
 
@@ -54,6 +54,14 @@ class CrossEncoderReranker:
         self.device = device or EMBEDDING_DEVICE
         self.top_n = top_n or RERANK_TOP_N
 
+        if self.model_name.lower() == "none":
+            self.model = None
+            self.device = "cpu"
+            return
+
+        from sentence_transformers import CrossEncoder
+
+        self.device = resolve_device(self.device)
         logger.info(f"[Reranker] 加载模型: {self.model_name}")
         logger.info(f"[Reranker] 设备: {self.device}")
 
@@ -96,6 +104,11 @@ class CrossEncoderReranker:
 
         top_n = top_n or self.top_n
         start = time.time()
+        if self.model is None:
+            return [
+                {**context, "rerank_score": float(context.get("best_rrf_score", 0))}
+                for context in parent_contexts[:top_n]
+            ]
 
         # ── Step 1: 构建 (query, doc) 对 ──
         # CrossEncoder.predict() 接受 [[query, doc1], [query, doc2], ...]
@@ -111,13 +124,12 @@ class CrossEncoderReranker:
             convert_to_numpy=True,
         )
 
-        # ── Step 3: 把分数写回每个父块 ──
-        for i, p in enumerate(parent_contexts):
-            p["rerank_score"] = float(scores[i])
-
-        # ── Step 4: 按 rerank_score 降序排列，取 Top-N ──
-        parent_contexts.sort(key=lambda x: x["rerank_score"], reverse=True)
-        result = parent_contexts[:top_n]
+        ranked = [
+            {**context, "rerank_score": float(score)}
+            for context, score in zip(parent_contexts, scores, strict=True)
+        ]
+        ranked.sort(key=lambda item: item["rerank_score"], reverse=True)
+        result = ranked[:top_n]
 
         elapsed = time.time() - start
         logger.info(
@@ -152,42 +164,24 @@ class CrossEncoderReranker:
         top_n = top_n or self.top_n
         start = time.time()
 
-        # 记录重排前的排名（按 best_rrf_score）
-        for i, p in enumerate(parent_contexts):
-            p["_pre_rerank_rank"] = i + 1
-
-        # 执行重排
-        pairs = [[query, p["text"]] for p in parent_contexts]
-        scores = self.model.predict(
-            pairs, batch_size=32, show_progress_bar=False, convert_to_numpy=True
-        )
-        for i, p in enumerate(parent_contexts):
-            p["rerank_score"] = float(scores[i])
-
-        parent_contexts.sort(key=lambda x: x["rerank_score"], reverse=True)
-
-        # 构建所有候选的排名变化信息
+        original_ranks = {context["parent_id"]: number
+                          for number, context in enumerate(parent_contexts, 1)}
+        ranked = self.rerank(query, parent_contexts, top_n=len(parent_contexts))
         all_scores = []
-        for new_rank, p in enumerate(parent_contexts, 1):
+        for new_rank, context in enumerate(ranked, 1):
+            previous = original_ranks[context["parent_id"]]
             all_scores.append({
-                "parent_id": p["parent_id"],
-                "company": p.get("company", "N/A"),
-                "rerank_score": p["rerank_score"],
-                "pre_rerank_rank": p.get("_pre_rerank_rank", "?"),
+                "parent_id": context["parent_id"],
+                "company": context.get("company", "N/A"),
+                "rerank_score": context["rerank_score"],
+                "pre_rerank_rank": previous,
                 "post_rerank_rank": new_rank,
-                "rank_change": p.get("_pre_rerank_rank", 0) - new_rank,  # 正=上升
+                "rank_change": previous - new_rank,
             })
 
-        elapsed = time.time() - start
-        result = parent_contexts[:top_n]
-
-        # 清理临时字段
-        for p in parent_contexts:
-            p.pop("_pre_rerank_rank", None)
-
         return {
-            "results": result,
+            "results": ranked[:top_n],
             "all_scores": all_scores,
-            "timing": elapsed,
+            "timing": time.time() - start,
             "num_candidates": len(parent_contexts),
         }

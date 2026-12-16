@@ -29,14 +29,16 @@ v2 改进点（相比 v1）：
 from __future__ import annotations
 
 import json
+from tempfile import NamedTemporaryFile
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-import fitz  # PyMuPDF 的导入名是 fitz
+import pymupdf as fitz
 
 from src.config import DATA_DIR, PROCESSED_DIR
+from src.pdf_loader.admission import check_report_pdf
 from src.utils.helpers import (
     clean_text,
     compute_file_sha1,
@@ -46,6 +48,7 @@ from src.utils.helpers import (
 
 # 本模块的日志器
 logger = get_logger("pdf_loader")
+PARSE_CACHE_VERSION = 2
 
 
 # ============================================================
@@ -235,6 +238,12 @@ class PDFLoader:
             logger.warning(f"跳过非 PDF 文件: {file_path.name}")
             return []
 
+        try:
+            check_report_pdf(file_path)
+        except (OSError, ValueError) as error:
+            logger.warning("跳过 %s：%s", file_path.name, error)
+            return []
+
         logger.info(f"开始加载: {file_path.name}")
 
         # --- 第 1 步：计算 SHA1 ---
@@ -331,7 +340,7 @@ class PDFLoader:
             logger.error(f"PDF 目录不存在: {self.pdf_dir}")
             return {}
 
-        pdf_files = sorted(self.pdf_dir.glob("*.pdf"))
+        pdf_files = sorted(path for path in self.pdf_dir.iterdir() if path.suffix.lower() == ".pdf")
         if not pdf_files:
             logger.warning(f"目录下没有 PDF 文件: {self.pdf_dir}")
             return {}
@@ -368,7 +377,7 @@ class PDFLoader:
         把一份 PDF 的解析结果保存为 JSON 文件。
         格式与 v1 完全兼容，下游模块无需修改。
 
-        存储路径: data/processed/{公司名}.json
+        存储路径: data/processed/{文件SHA-1}.json
         """
         if not pages:
             raise ValueError("pages 为空，没有可保存的内容")
@@ -378,10 +387,13 @@ class PDFLoader:
 
         metadata = pages[0].metadata
         company = metadata.get("company", "unknown")
-        safe_name = re.sub(r'[<>:"/\\|?*]', '_', company)
-        output_path = output_dir / f"{safe_name}.json"
+        digest = metadata.get("file_sha1", "")
+        if not re.fullmatch(r"[0-9a-f]{40}", digest):
+            raise ValueError("页面缺少有效的 PDF 文件 SHA-1")
+        output_path = output_dir / f"{digest}.json"
 
         data = {
+            "parse_cache_version": PARSE_CACHE_VERSION,
             "file_name": metadata.get("file_name", ""),
             "file_sha1": metadata.get("file_sha1", ""),
             "company": company,
@@ -396,8 +408,17 @@ class PDFLoader:
             ],
         }
 
-        with open(output_path, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=None)
+        temporary_path = None
+        try:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=output_dir, suffix=".tmp", delete=False
+            ) as temporary:
+                temporary_path = Path(temporary.name)
+                json.dump(data, temporary, ensure_ascii=False)
+            temporary_path.replace(output_path)
+        finally:
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
 
         logger.info(
             f"已保存: {output_path.name} "
@@ -476,7 +497,7 @@ class PDFLoader:
         output_dir = Path(output_dir) if output_dir else PROCESSED_DIR
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        pdf_files = sorted(self.pdf_dir.glob("*.pdf"))
+        pdf_files = sorted(path for path in self.pdf_dir.glob("*") if path.suffix.lower() == ".pdf")
         if not pdf_files:
             logger.warning(f"没有找到 PDF 文件: {self.pdf_dir}")
             return {}
@@ -486,22 +507,35 @@ class PDFLoader:
         skipped = 0
 
         for pdf_file in pdf_files:
-            company = self._extract_company_name(pdf_file.name)
-            safe_name = re.sub(r'[<>:"/\\|?*]', '_', company)
-            expected_json = output_dir / f"{safe_name}.json"
-
-            if expected_json.exists() and not force:
-                logger.info(f"跳过（已存在）: {expected_json.name}")
-                saved[company] = expected_json
-                skipped += 1
+            try:
+                check_report_pdf(pdf_file)
+                digest = compute_file_sha1(pdf_file)
+            except (OSError, ValueError) as error:
+                logger.warning("跳过 %s：%s", pdf_file.name, error)
                 continue
+            if digest in saved:
+                continue
+            expected_json = output_dir / f"{digest}.json"
+            if not force and expected_json.is_file():
+                try:
+                    with expected_json.open(encoding="utf-8") as stream:
+                        cached = json.load(stream)
+                    if (
+                        isinstance(cached, dict)
+                        and cached.get("parse_cache_version") == PARSE_CACHE_VERSION
+                        and cached.get("file_sha1") == digest
+                    ):
+                        logger.info("复用解析缓存: %s", expected_json.name)
+                        saved[digest] = expected_json
+                        skipped += 1
+                        continue
+                except (OSError, ValueError):
+                    logger.warning("重新解析无法读取的缓存: %s", expected_json.name)
 
             pages = self.load_pdf(pdf_file)
             if not pages:
                 continue
-
-            output_path = self.save_to_json(pages, output_dir)
-            saved[company] = output_path
+            saved[digest] = self.save_to_json(pages, output_dir)
 
         logger.info(
             f"批量处理完成: 新解析 {len(saved) - skipped} 份, "
@@ -543,10 +577,10 @@ class PDFLoader:
         try:
             table_finder = page.find_tables()
             for table in table_finder.tables:
-                table_bboxes.append(table.bbox)
                 md = self._table_to_markdown(table)
                 if md:
                     table_markdowns.append(md)
+                    table_bboxes.append(table.bbox)
         except Exception as e:
             # 表格提取失败不影响正文提取
             logger.debug(f"第 {page.number} 页表格提取失败: {e}")
@@ -770,7 +804,7 @@ class PDFLoader:
                 if _SECTION_MARKER.match(current_line):
                     need_break = True
 
-                # 条件 3：前一行以英文句号结束（可能是列表项）
+                # 条件 3：前一行以半角句号结束（可能是列表项）
                 if merged and merged[-1] == '.' and len(merged) < 80:
                     need_break = True
 
@@ -844,6 +878,9 @@ class PDFLoader:
 
         # 确保所有行的列数一致（有些行可能因为合并单元格少几列）
         max_cols = max(len(row) for row in cleaned_rows)
+        if len(cleaned_rows) == 1 and sum(bool(cell) for cell in cleaned_rows[0]) >= 2:
+            # 跨页续表可能只余一行。保留数据行，但不猜测上一页的列名。
+            cleaned_rows.insert(0, [""] * max_cols)
         for row in cleaned_rows:
             while len(row) < max_cols:
                 row.append("")
@@ -926,7 +963,7 @@ class PDFLoader:
         - "晶方科技：晶方科技2025年年度报告.pdf"
         - "龙大美食：2024年年度报告(更正后).pdf"
 
-        规律：冒号（中文：或英文:）前面就是公司名。
+        规律：冒号（全角或半角）前面就是公司名。
         """
         match = re.match(r"^(.+?)[：:]", file_name)
         if match:

@@ -1,0 +1,984 @@
+{
+  "timestamp": "2026-12-15T08:44:53.627223+08:00",
+  "python": "3.12.16",
+  "os": "Windows",
+  "audit": {
+    "benchmark": "annual-report-cn-60-v1",
+    "documents": 11,
+    "pdf_pages": 2136,
+    "evidence_pages": 26,
+    "audited_facts": 44,
+    "cases": 60,
+    "categories": {
+      "lookup": 11,
+      "calculation": 11,
+      "comparison": 10,
+      "follow_up": 11,
+      "metadata": 11,
+      "unanswerable": 6
+    }
+  },
+  "initial_sync": {
+    "indexed": 11,
+    "unchanged": 0,
+    "removed": 0,
+    "rejected": {},
+    "reports": 11,
+    "facts": 198,
+    "ms": 537.604
+  },
+  "incremental_sync": {
+    "indexed": 0,
+    "unchanged": 11,
+    "removed": 0,
+    "rejected": {},
+    "reports": 11,
+    "facts": 198,
+    "ms": 17.602
+  },
+  "offline": {
+    "scope": "Full fixed subset of lookup, calculation, comparison and follow_up. No model, network or Feishu.",
+    "cases": 43,
+    "categories": {
+      "lookup": 11,
+      "calculation": 11,
+      "comparison": 10,
+      "follow_up": 11
+    },
+    "correct": 43,
+    "exact_pages": 43,
+    "both": 43,
+    "history_ablation": {
+      "cases": 11,
+      "without_context": {
+        "clarification": 11
+      },
+      "with_context_correct": 11
+    },
+    "first_pass": {
+      "count": 43,
+      "median_ms": 1.6874,
+      "p95_ms": 3.473,
+      "max_ms": 6.055
+    },
+    "details": [
+      {
+        "id": "lookup-01",
+        "route": "finance",
+        "status": "answered",
+        "value": "709737360.27",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            7
+          ]
+        ],
+        "seconds": 0.006055000005289912
+      },
+      {
+        "id": "lookup-02",
+        "route": "finance",
+        "status": "answered",
+        "value": "-23833380.39",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            7
+          ]
+        ],
+        "seconds": 0.0027224000077694654
+      },
+      {
+        "id": "lookup-03",
+        "route": "finance",
+        "status": "answered",
+        "value": "666266924.52",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            13
+          ]
+        ],
+        "seconds": 0.002260500012198463
+      },
+      {
+        "id": "lookup-04",
+        "route": "finance",
+        "status": "answered",
+        "value": "688329031.23",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0f448082250b143440900d4c3124d64b30f5f391",
+            14
+          ]
+        ],
+        "seconds": 0.0034730000188574195
+      },
+      {
+        "id": "lookup-05",
+        "route": "finance",
+        "status": "answered",
+        "value": "227916215.00",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            6
+          ]
+        ],
+        "seconds": 0.0032584999862592667
+      },
+      {
+        "id": "lookup-06",
+        "route": "finance",
+        "status": "answered",
+        "value": "369617694.92",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            5
+          ]
+        ],
+        "seconds": 0.003021699987584725
+      },
+      {
+        "id": "lookup-07",
+        "route": "finance",
+        "status": "answered",
+        "value": "159212918.33",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "fd8cc6527783472333847685218913ff45943368",
+            6
+          ]
+        ],
+        "seconds": 0.0033395999926142395
+      },
+      {
+        "id": "lookup-08",
+        "route": "finance",
+        "status": "answered",
+        "value": "-21845557.21",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            5
+          ]
+        ],
+        "seconds": 0.003212999989045784
+      },
+      {
+        "id": "lookup-09",
+        "route": "finance",
+        "status": "answered",
+        "value": "1432568054.95",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "60266c83ee38590a111be98a3416525b0c6b09c1",
+            7
+          ]
+        ],
+        "seconds": 0.002985300001455471
+      },
+      {
+        "id": "lookup-10",
+        "route": "finance",
+        "status": "answered",
+        "value": "1021016292.98",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "1991faf7777c130f679d1524adeae6fb42824b9c",
+            8
+          ]
+        ],
+        "seconds": 0.0036949999921489507
+      },
+      {
+        "id": "lookup-11",
+        "route": "finance",
+        "status": "answered",
+        "value": "-1763547.29",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "62e703b134e6aee031c49b4eccce90174a00b648",
+            6
+          ]
+        ],
+        "seconds": 0.0029808999970555305
+      },
+      {
+        "id": "calculation-01",
+        "route": "finance",
+        "status": "answered",
+        "value": "104591653.05",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            7
+          ]
+        ],
+        "seconds": 0.002149400010239333
+      },
+      {
+        "id": "calculation-02",
+        "route": "finance",
+        "status": "answered",
+        "value": "-25.69",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            7
+          ]
+        ],
+        "seconds": 0.0017678000149317086
+      },
+      {
+        "id": "calculation-03",
+        "route": "finance",
+        "status": "answered",
+        "value": "232840136.79",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            13
+          ]
+        ],
+        "seconds": 0.0017154999950435013
+      },
+      {
+        "id": "calculation-04",
+        "route": "finance",
+        "status": "answered",
+        "value": "126.07",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0f448082250b143440900d4c3124d64b30f5f391",
+            14
+          ]
+        ],
+        "seconds": 0.0017650999943725765
+      },
+      {
+        "id": "calculation-05",
+        "route": "finance",
+        "status": "answered",
+        "value": "617435033.00",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            6
+          ]
+        ],
+        "seconds": 0.0017609999922569841
+      },
+      {
+        "id": "calculation-06",
+        "route": "finance",
+        "status": "answered",
+        "value": "30.44",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            5
+          ]
+        ],
+        "seconds": 0.0017039999947883189
+      },
+      {
+        "id": "calculation-07",
+        "route": "finance",
+        "status": "answered",
+        "value": "326185895.56",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "fd8cc6527783472333847685218913ff45943368",
+            6
+          ]
+        ],
+        "seconds": 0.0017110999906435609
+      },
+      {
+        "id": "calculation-08",
+        "route": "finance",
+        "status": "answered",
+        "value": "-8.28",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            5
+          ]
+        ],
+        "seconds": 0.001997899991692975
+      },
+      {
+        "id": "calculation-09",
+        "route": "finance",
+        "status": "answered",
+        "value": "24825417.71",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "60266c83ee38590a111be98a3416525b0c6b09c1",
+            7
+          ]
+        ],
+        "seconds": 0.0019033999997191131
+      },
+      {
+        "id": "calculation-10",
+        "route": "finance",
+        "status": "answered",
+        "value": "14.39",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "1991faf7777c130f679d1524adeae6fb42824b9c",
+            8
+          ]
+        ],
+        "seconds": 0.00172460000612773
+      },
+      {
+        "id": "calculation-11",
+        "route": "finance",
+        "status": "answered",
+        "value": "-2328802066.68",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "62e703b134e6aee031c49b4eccce90174a00b648",
+            6
+          ]
+        ],
+        "seconds": 0.0016874000139068812
+      },
+      {
+        "id": "comparison-01",
+        "route": "finance",
+        "status": "answered",
+        "value": "华明装备",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            7
+          ],
+          [
+            "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            7
+          ]
+        ],
+        "seconds": 0.0005207999784033746
+      },
+      {
+        "id": "comparison-02",
+        "route": "finance",
+        "status": "answered",
+        "value": "7811489036.57",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0f448082250b143440900d4c3124d64b30f5f391",
+            14
+          ],
+          [
+            "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            13
+          ]
+        ],
+        "seconds": 0.0006080000021029264
+      },
+      {
+        "id": "comparison-03",
+        "route": "finance",
+        "status": "answered",
+        "value": "指南针",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            5
+          ],
+          [
+            "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            6
+          ]
+        ],
+        "seconds": 0.000540599983651191
+      },
+      {
+        "id": "comparison-04",
+        "route": "finance",
+        "status": "answered",
+        "value": "1857346969.87",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            5
+          ],
+          [
+            "fd8cc6527783472333847685218913ff45943368",
+            6
+          ]
+        ],
+        "seconds": 0.0005716999876312912
+      },
+      {
+        "id": "comparison-05",
+        "route": "finance",
+        "status": "answered",
+        "value": "顺络电子",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "1991faf7777c130f679d1524adeae6fb42824b9c",
+            8
+          ],
+          [
+            "60266c83ee38590a111be98a3416525b0c6b09c1",
+            7
+          ]
+        ],
+        "seconds": 0.0005117999971844256
+      },
+      {
+        "id": "comparison-06",
+        "route": "finance",
+        "status": "answered",
+        "value": "25146236.02",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "60266c83ee38590a111be98a3416525b0c6b09c1",
+            7
+          ],
+          [
+            "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            13
+          ]
+        ],
+        "seconds": 0.0005678999878000468
+      },
+      {
+        "id": "comparison-07",
+        "route": "finance",
+        "status": "answered",
+        "value": "天顺股份",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            7
+          ],
+          [
+            "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            5
+          ]
+        ],
+        "seconds": 0.0004931000003125519
+      },
+      {
+        "id": "comparison-08",
+        "route": "finance",
+        "status": "answered",
+        "value": "151483326.75",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            6
+          ],
+          [
+            "fd8cc6527783472333847685218913ff45943368",
+            6
+          ]
+        ],
+        "seconds": 0.0005645999917760491
+      },
+      {
+        "id": "comparison-09",
+        "route": "finance",
+        "status": "answered",
+        "value": "顺络电子",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "1991faf7777c130f679d1524adeae6fb42824b9c",
+            8
+          ],
+          [
+            "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            7
+          ]
+        ],
+        "seconds": 0.00046179999480955303
+      },
+      {
+        "id": "comparison-10",
+        "route": "finance",
+        "status": "answered",
+        "value": "9315213164.90",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0f448082250b143440900d4c3124d64b30f5f391",
+            14
+          ],
+          [
+            "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            5
+          ]
+        ],
+        "seconds": 0.0005667999794241041
+      },
+      {
+        "id": "follow_up-01",
+        "route": "finance",
+        "status": "answered",
+        "value": "5208442684.19",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            7
+          ]
+        ],
+        "seconds": 0.0009730999881867319
+      },
+      {
+        "id": "follow_up-02",
+        "route": "finance",
+        "status": "answered",
+        "value": "980437004.88",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            7
+          ]
+        ],
+        "seconds": 0.000901399995200336
+      },
+      {
+        "id": "follow_up-03",
+        "route": "finance",
+        "status": "answered",
+        "value": "5689987924.18",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            13
+          ]
+        ],
+        "seconds": 0.0010183000122196972
+      },
+      {
+        "id": "follow_up-04",
+        "route": "finance",
+        "status": "answered",
+        "value": "10850236045.46",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "0f448082250b143440900d4c3124d64b30f5f391",
+            14
+          ]
+        ],
+        "seconds": 0.0009633000008761883
+      },
+      {
+        "id": "follow_up-05",
+        "route": "finance",
+        "status": "answered",
+        "value": "15297047896.00",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            6
+          ]
+        ],
+        "seconds": 0.0009425000171177089
+      },
+      {
+        "id": "follow_up-06",
+        "route": "finance",
+        "status": "answered",
+        "value": "5172547549.51",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            6
+          ]
+        ],
+        "seconds": 0.0009703999967314303
+      },
+      {
+        "id": "follow_up-07",
+        "route": "finance",
+        "status": "answered",
+        "value": "3748879078.83",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "fd8cc6527783472333847685218913ff45943368",
+            6
+          ]
+        ],
+        "seconds": 0.0009413999796379358
+      },
+      {
+        "id": "follow_up-08",
+        "route": "finance",
+        "status": "answered",
+        "value": "472519140.30",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            6
+          ]
+        ],
+        "seconds": 0.0008898999949451536
+      },
+      {
+        "id": "follow_up-09",
+        "route": "finance",
+        "status": "answered",
+        "value": "29451008031.13",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "60266c83ee38590a111be98a3416525b0c6b09c1",
+            8
+          ]
+        ],
+        "seconds": 0.0009034000104293227
+      },
+      {
+        "id": "follow_up-10",
+        "route": "finance",
+        "status": "answered",
+        "value": "13293509297.53",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "1991faf7777c130f679d1524adeae6fb42824b9c",
+            9
+          ]
+        ],
+        "seconds": 0.0009300000092480332
+      },
+      {
+        "id": "follow_up-11",
+        "route": "finance",
+        "status": "answered",
+        "value": "5806983002.26",
+        "correct": true,
+        "exact_pages": true,
+        "model_calls": 0,
+        "pages": [
+          [
+            "62e703b134e6aee031c49b4eccce90174a00b648",
+            6
+          ]
+        ],
+        "seconds": 0.0008586000185459852
+      }
+    ],
+    "cache_ablation": {
+      "off": {
+        "count": 215,
+        "median_ms": 2.2409,
+        "p95_ms": 3.7205,
+        "max_ms": 4.1114
+      },
+      "on": {
+        "count": 215,
+        "median_ms": 0.468,
+        "p95_ms": 0.733,
+        "max_ms": 1.0259
+      }
+    },
+    "four_threads": {
+      "wall_ms": 58.088,
+      "cases": 129,
+      "correct_with_pages": 129
+    }
+  },
+  "live": {
+    "model": "deepseek-flash",
+    "embedding": "hashing-char-ngram-v1",
+    "reranker": "none",
+    "rewrite": false,
+    "samples": [
+      {
+        "query": "讲个笑话，关于写毕业论文的。",
+        "route": "conversation",
+        "answer": "毕业论文最神奇的地方是：你改了十遍，导师说“再改改”，最后你发现改回第一版最有道理。",
+        "status": "chat",
+        "reason": "",
+        "model_calls": 1,
+        "total_time": 0.659738,
+        "references": [],
+        "tools": []
+      },
+      {
+        "query": "晶方科技2025年的营业收入是多少元？",
+        "route": "finance",
+        "answer": "晶方科技 2025 年营业收入（2025 年报）：1,473,887,081.78 元 [1]",
+        "status": "answered",
+        "reason": "",
+        "model_calls": 0,
+        "total_time": 0.00129,
+        "references": [
+          {
+            "pdf_sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_index": 5,
+            "company": "晶方科技",
+            "cited_index": 1,
+            "kind": "financial",
+            "file_name": "晶方科技：晶方科技2025年年度报告.pdf"
+          }
+        ],
+        "tools": [
+          [
+            "lookup_financials",
+            "ok"
+          ]
+        ]
+      },
+      {
+        "query": "晶方科技2025年年报披露了哪些经营风险？请列举两项，并说明各自可能带来的影响。",
+        "route": "react",
+        "answer": "晶方科技2025年年报在“可能面对的风险”中披露了五项风险，其中两项及可能影响如下：\n\n1、行业波动风险：集成电路行业技术和市场呈周期性波动。2025年在AI算力基础设施投资等因素驱动下全球半导体产业规模重拾快速增长，但行业出现部分细分元器件产能紧张、涨价现象，对行业供应链稳定造成不确定性；年报称“行业与市场的周期性波动，可能对公司经营造成不利影响”。\n\n2、汇率波动风险：公司产品出口比例较高，主要以美元结算；原材料部分从国外采购，主要以美元和欧元结算。年报称人民币汇率整体波动幅度增大，给出口型公司经营业绩带来一定影响，“如果人民币汇率在未来呈现升值趋势或汇率变动幅度过大，将会对公司的经营产生影响”。（年报另披露公司目前并未采取任何措施规避汇率风险，仅由管理层监控并在需要时考虑对冲。）\n\n此外年报还披露了技术产业化风险、成本上升风险（人力成本占营业成本比例较高）、全球贸易争端与国际政治博弈风险。以上均为公司披露的风险提示，并非已发生的损失。 [1][2]",
+        "status": "answered",
+        "reason": "",
+        "model_calls": 5,
+        "total_time": 4.255768,
+        "references": [
+          {
+            "pdf_sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_index": 32,
+            "company": "晶方科技",
+            "cited_index": 1,
+            "kind": "page",
+            "file_name": "晶方科技：晶方科技2025年年度报告.pdf"
+          },
+          {
+            "pdf_sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_index": 181,
+            "company": "晶方科技",
+            "cited_index": 2,
+            "kind": "snippet"
+          }
+        ],
+        "tools": [
+          [
+            "search_reports",
+            "ok"
+          ],
+          [
+            "lookup_reports",
+            "ok"
+          ],
+          [
+            "search_reports",
+            "ok"
+          ],
+          [
+            "search_reports",
+            "ok"
+          ],
+          [
+            "read_report_page",
+            "ok"
+          ],
+          [
+            "read_report_page",
+            "ok"
+          ],
+          [
+            "verify_answer",
+            "ok"
+          ]
+        ]
+      },
+      {
+        "query": "德明利2025年年报中，营业收入增长的主要原因是什么？请依据管理层披露说明。",
+        "route": "react",
+        "answer": "德明利2025年年报“管理层讨论与分析—业绩驱动因素”披露，营业收入同比增长126.07%（由4,772,546,275.05元增至10,789,100,246.68元），主要原因有三：①AI驱动存储需求爆发式增长，公司前瞻性布局的企业级存储业务发展迅速，全栈存储解决方案能力与自主产能、供应链管理能力保障了交付，帮助公司不断拓展企业级存储客户，实现业务持续增长；②公司紧抓结构性升级的行业机遇，加快固态硬盘、嵌入式存储、内存条业务拓展与客户验证，快速切入消费电子品牌终端、手机、PC OEM、工业存储领域，推动嵌入式存储与内存条业务快速增长——报告期内嵌入式存储、内存条分别实现营业收入3,663,425,044.13元、1,051,378,892.35元，同比增长334.43%、263.65%；③行业景气度提升，AI服务器、数据中心需求集中爆发，存储供应紧张从企业级扩展至消费类，据CFM闪存市场数据，四季度DRAM、NAND现货价格指数单季涨幅均超150%，全年涨幅分别为386%、207%，推动公司业绩进一步提升（营业利润716,618,900.76元，同比增长90.08%）。分产品看，固态硬盘类产品收入同比增长99.18%，嵌入式存储类产品增长334.43%，移动存储类产品增长10.28%。 [1][2][3][4]",
+        "status": "answered",
+        "reason": "",
+        "model_calls": 5,
+        "total_time": 3.818652,
+        "references": [
+          {
+            "pdf_sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_index": 26,
+            "company": "德明利",
+            "cited_index": 1,
+            "kind": "page",
+            "file_name": "德明利：2025年年度报告.pdf"
+          },
+          {
+            "pdf_sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_index": 32,
+            "company": "德明利",
+            "cited_index": 2,
+            "kind": "snippet"
+          },
+          {
+            "pdf_sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_index": 33,
+            "company": "德明利",
+            "cited_index": 3,
+            "kind": "snippet"
+          },
+          {
+            "pdf_sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_index": 27,
+            "company": "德明利",
+            "cited_index": 4,
+            "kind": "snippet"
+          }
+        ],
+        "tools": [
+          [
+            "search_reports",
+            "ok"
+          ],
+          [
+            "lookup_reports",
+            "ok"
+          ],
+          [
+            "search_reports",
+            "ok"
+          ],
+          [
+            "read_report_page",
+            "ok"
+          ],
+          [
+            "read_report_page",
+            "ok"
+          ],
+          [
+            "search_reports",
+            "ok"
+          ],
+          [
+            "verify_answer",
+            "ok"
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1588 @@
+{
+  "date": "2026-12-01",
+  "previous_record": "offline-validation-2026-12-01-zh.json",
+  "metric_probe": {
+    "benchmark": "annual-report-cn-60-v1-metric-probe",
+    "scope": "跨公司题的父块检索证据覆盖，关闭生成和生成式查询改写",
+    "embedding_model": "hashing-char-ngram-v1",
+    "reranker": "none",
+    "top_k_parent_chunks": 8,
+    "case_count": 10,
+    "methods": {
+      "whole_query": {
+        "complete_count": 1,
+        "mean_required_page_recall": 0.35
+      },
+      "per_company": {
+        "complete_count": 9,
+        "mean_required_page_recall": 0.95
+      }
+    },
+    "cases": [
+      {
+        "id": "probe-000563-001309-profit",
+        "required": 2,
+        "metric": "profit",
+        "question": "比较陕国投Ａ和德明利在2025年报告披露的归母净利润，两者相差多少元？",
+        "whole_query": {
+          "found": 1,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "陕国投Ａ",
+            "陕国投Ａ",
+            "陕国投Ａ",
+            "陕国投Ａ",
+            "陕国投Ａ",
+            "晶方科技",
+            "指南针",
+            "顺络电子"
+          ],
+          "candidate_pages": [
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                7
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                61
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                62
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                59,
+                60
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                8
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                8
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                7
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                9
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "陕国投Ａ",
+            "德明利",
+            "陕国投Ａ",
+            "德明利",
+            "陕国投Ａ",
+            "德明利",
+            "陕国投Ａ",
+            "德明利"
+          ],
+          "candidate_pages": [
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                7
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                14
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                173
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                15
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                55
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                49
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                8
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                24
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-000563-001309-assets",
+        "required": 2,
+        "metric": "assets",
+        "question": "比较陕国投Ａ和德明利在2025年报告披露的年末总资产，两者相差多少元？",
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "狮头股份",
+            "顺络电子",
+            "顺络电子",
+            "华明装备",
+            "陕国投Ａ",
+            "陕国投Ａ",
+            "德明利",
+            "横店影视"
+          ],
+          "candidate_pages": [
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                6
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                27,
+                28
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                9
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                26,
+                27
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                18,
+                19
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                61
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                38,
+                39
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                17
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "陕国投Ａ",
+            "德明利",
+            "陕国投Ａ",
+            "德明利",
+            "陕国投Ａ",
+            "德明利",
+            "陕国投Ａ",
+            "德明利"
+          ],
+          "candidate_pages": [
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                159
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                14
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                18,
+                19
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                44
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                8
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                38,
+                39
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                93,
+                94
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                130,
+                131
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-002138-002270-profit",
+        "required": 2,
+        "metric": "profit",
+        "question": "比较顺络电子和华明装备在2025年报告披露的归母净利润，两者相差多少元？",
+        "whole_query": {
+          "found": 1,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "陕国投Ａ",
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备",
+            "华明装备",
+            "顺络电子",
+            "德明利"
+          ],
+          "candidate_pages": [
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                7
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                8
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                222,
+                223
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                1
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                34
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                49
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                229
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                49
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备"
+          ],
+          "candidate_pages": [
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                1
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                92
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                213,
+                214
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                7
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                8
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                222
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                229
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                223
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-002138-002270-assets",
+        "required": 2,
+        "metric": "assets",
+        "question": "比较顺络电子和华明装备在2025年报告披露的年末总资产，两者相差多少元？",
+        "whole_query": {
+          "found": 2,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "华明装备",
+            "顺络电子",
+            "顺络电子",
+            "华明装备",
+            "狮头股份",
+            "横店影视",
+            "陕国投Ａ",
+            "华明装备"
+          ],
+          "candidate_pages": [
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                7
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                9
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                27,
+                28
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                26,
+                27
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                6
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                17
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                18,
+                19
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                34
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备"
+          ],
+          "candidate_pages": [
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                30
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                7
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                9
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                26,
+                27
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                86
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                30
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                8
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                87
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-002800-300803-profit",
+        "required": 2,
+        "metric": "profit",
+        "question": "比较天顺股份和指南针在2025年报告披露的归母净利润，两者相差多少元？",
+        "whole_query": {
+          "found": 1,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "陕国投Ａ",
+            "顺络电子",
+            "天顺股份",
+            "晶方科技",
+            "指南针",
+            "陕国投Ａ",
+            "德明利",
+            "指南针"
+          ],
+          "candidate_pages": [
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                7
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                8
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                7
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                8
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                184
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                8
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                49
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                10
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "天顺股份",
+            "指南针",
+            "天顺股份",
+            "指南针",
+            "天顺股份",
+            "指南针",
+            "天顺股份",
+            "指南针"
+          ],
+          "candidate_pages": [
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                7
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                6
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                8
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                7
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                79
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                10
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                185
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                87
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-002800-300803-assets",
+        "required": 2,
+        "metric": "assets",
+        "question": "比较天顺股份和指南针在2025年报告披露的年末总资产，两者相差多少元？",
+        "whole_query": {
+          "found": 1,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "天顺股份",
+            "华明装备",
+            "德明利",
+            "狮头股份",
+            "顺络电子",
+            "顺络电子",
+            "华明装备",
+            "陕国投Ａ"
+          ],
+          "candidate_pages": [
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                7
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                7
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                14
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                6
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                27,
+                28
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                9
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                26,
+                27
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                18,
+                19
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "天顺股份",
+            "指南针",
+            "天顺股份",
+            "指南针",
+            "天顺股份",
+            "指南针",
+            "天顺股份",
+            "指南针"
+          ],
+          "candidate_pages": [
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                7
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                6
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                19,
+                20
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                22
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                161,
+                162
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                172,
+                173
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                74
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                18
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-600539-603005-profit",
+        "required": 2,
+        "metric": "profit",
+        "question": "比较狮头股份和晶方科技在2025年报告披露的归母净利润，两者相差多少元？",
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "晶方科技",
+            "晶方科技",
+            "晶方科技",
+            "晶方科技",
+            "指南针",
+            "晶方科技",
+            "狮头股份",
+            "狮头股份"
+          ],
+          "candidate_pages": [
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                8
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                44
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                63
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                63
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                7
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                69,
+                70
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                50
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                61
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "狮头股份",
+            "晶方科技",
+            "狮头股份",
+            "晶方科技",
+            "狮头股份",
+            "晶方科技",
+            "狮头股份",
+            "晶方科技"
+          ],
+          "candidate_pages": [
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                5
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                5,
+                6
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                7
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                6,
+                7
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                82,
+                83
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                77
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                4,
+                5
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-600539-603005-assets",
+        "required": 2,
+        "metric": "assets",
+        "question": "比较狮头股份和晶方科技在2025年报告披露的年末总资产，两者相差多少元？",
+        "whole_query": {
+          "found": 1,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "狮头股份",
+            "顺络电子",
+            "顺络电子",
+            "华明装备",
+            "横店影视",
+            "天顺股份",
+            "晶方科技",
+            "狮头股份"
+          ],
+          "candidate_pages": [
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                6
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                27,
+                28
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                9
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                26,
+                27
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                17
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                19,
+                20
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                8
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                61
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 1,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "狮头股份",
+            "晶方科技",
+            "狮头股份",
+            "晶方科技",
+            "狮头股份",
+            "晶方科技",
+            "狮头股份",
+            "晶方科技"
+          ],
+          "candidate_pages": [
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                6
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                27
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                24,
+                25
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                22,
+                23
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                21,
+                22
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                71,
+                72
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                79,
+                80
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                182,
+                183
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-603103-688100-profit",
+        "required": 2,
+        "metric": "profit",
+        "question": "比较横店影视和威胜信息在2025年报告披露的归母净利润，两者相差多少元？",
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "陕国投Ａ",
+            "横店影视",
+            "横店影视",
+            "横店影视",
+            "横店影视",
+            "横店影视",
+            "横店影视",
+            "德明利"
+          ],
+          "candidate_pages": [
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                7
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                78
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                37
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                76
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                36,
+                37
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                56
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                49
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "横店影视",
+            "威胜信息",
+            "横店影视",
+            "威胜信息",
+            "横店影视",
+            "威胜信息",
+            "横店影视",
+            "威胜信息"
+          ],
+          "candidate_pages": [
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                6
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                14
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                7,
+                8
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                13,
+                14
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                1
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                53
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                2
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "probe-603103-688100-assets",
+        "required": 2,
+        "metric": "assets",
+        "question": "比较横店影视和威胜信息在2025年报告披露的年末总资产，两者相差多少元？",
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "横店影视",
+            "顺络电子",
+            "华明装备",
+            "横店影视",
+            "狮头股份",
+            "顺络电子",
+            "横店影视",
+            "德明利"
+          ],
+          "candidate_pages": [
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                78
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                27,
+                28
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                26,
+                27
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                37
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                6
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                9
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                38,
+                39
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "横店影视",
+            "威胜信息",
+            "横店影视",
+            "威胜信息",
+            "横店影视",
+            "威胜信息",
+            "横店影视",
+            "威胜信息"
+          ],
+          "candidate_pages": [
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                6
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                13,
+                14
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                26
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                22
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                3
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                82,
+                83
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                2
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "public_disclosure_version_checks": [
+    {
+      "company": "天顺股份",
+      "code": "002800",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-02-28/1224988845.PDF",
+      "local_sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+      "download_sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+      "byte_for_byte_match": true,
+      "page_count": 186,
+      "cover": "新疆天顺供应链股份有限公司2025 年年度报告全文\n1\n新疆天顺供应链股份有限公司\n2025 年年度报告\n2026-014\n【2026 年2 月】",
+      "revenue_match": true,
+      "profit_match": true
+    },
+    {
+      "company": "龙大美食",
+      "code": "002726",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-01-31/1224959242.PDF",
+      "local_sha1": "62e703b134e6aee031c49b4eccce90174a00b648",
+      "download_sha1": "62e703b134e6aee031c49b4eccce90174a00b648",
+      "byte_for_byte_match": true,
+      "page_count": 209,
+      "cover": "山东龙大美食股份有限公司2024 年年度报告全文\n1\n山东龙大美食股份有限公司\n2024 年年度报告\n2024 年4 月26 日",
+      "revenue_match": true,
+      "profit_match": true
+    },
+    {
+      "company": "威胜信息",
+      "code": "688100",
+      "url": "https://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-02-28/688100_20260228_ORND.pdf",
+      "local_sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+      "download_sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+      "byte_for_byte_match": true,
+      "page_count": 18,
+      "cover": "威胜信息技术股份有限公司2025 年年度报告摘要\n公司代码：688100\n公司简称：威胜信息\n威胜信息技术股份有限公司\n2025 年年度报告摘要",
+      "revenue_match": true,
+      "profit_match": true
+    }
+  ],
+  "scripted_tool_flow": {
+    "scope": "实际报告原页读取、十进制计算和证据校验流程。模型决策和核验响应由脚本模拟。",
+    "question": "威胜信息和天顺股份在2025年年报披露的营业收入相差多少元？",
+    "operands": [
+      "2977611210.11",
+      "1136805260.23"
+    ],
+    "result": {
+      "status": "answered",
+      "value": "1840805949.88",
+      "references": [
+        {
+          "pdf_sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+          "page_index": 13,
+          "company": "威胜信息",
+          "cited_index": 1,
+          "kind": "page",
+          "file_name": "威胜信息：2025年年度报告.pdf"
+        },
+        {
+          "pdf_sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+          "page_index": 7,
+          "company": "天顺股份",
+          "cited_index": 2,
+          "kind": "page",
+          "file_name": "天顺股份：2025年年度报告.pdf"
+        }
+      ],
+      "trace": [
+        {
+          "round": 1,
+          "tool": "read_report_page",
+          "status": "ok",
+          "arguments": {
+            "report_id": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            "page_index": 13
+          },
+          "evidence_ids": [
+            "E1"
+          ],
+          "elapsed_seconds": 0.3604
+        },
+        {
+          "round": 1,
+          "tool": "read_report_page",
+          "status": "ok",
+          "arguments": {
+            "report_id": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_index": 7
+          },
+          "evidence_ids": [
+            "E2"
+          ],
+          "elapsed_seconds": 0.0165
+        },
+        {
+          "round": 2,
+          "tool": "calculate",
+          "status": "ok",
+          "arguments": {
+            "expression": "2977611210.11-1136805260.23",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ]
+          },
+          "evidence_ids": [],
+          "elapsed_seconds": 0.0005,
+          "calculation": {
+            "id": "C1",
+            "expression": "2977611210.11-1136805260.23",
+            "result": "1840805949.88",
+            "evidence_ids": [
+              "E1",
+              "E2"
+            ]
+          }
+        },
+        {
+          "round": 3,
+          "tool": "verify_answer",
+          "arguments": {},
+          "status": "ok",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ],
+          "elapsed_seconds": 0.0
+        }
+      ],
+      "calculations": [
+        {
+          "id": "C1",
+          "expression": "2977611210.11-1136805260.23",
+          "result": "1840805949.88",
+          "evidence_ids": [
+            "E1",
+            "E2"
+          ]
+        }
+      ],
+      "rounds": 3
+    },
+    "missing_page_case": {
+      "status": "insufficient_evidence",
+      "reason": "incomplete_comparison_evidence",
+      "references": []
+    }
+  },
+  "regression_tests": {
+    "passed": 118,
+    "subtests_passed": 7,
+    "dependency_check": "ok"
+  },
+  "external_generation_evaluation": {
+    "run": false,
+    "reason": "未配置生成模型服务凭据"
+  }
+}

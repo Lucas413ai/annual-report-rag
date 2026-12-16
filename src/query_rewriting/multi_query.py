@@ -39,17 +39,16 @@ class MultiQueryRewriter:
 
         参数:
             num_queries: 生成多少条改写查询（默认3条，加上原始问题共4条）
-            lang: 语言，"zh"=中文 Prompt，"en"=英文 Prompt。
-                  必须与知识库语言一致——改写出的子查询要能匹配索引中的原文用词，
-                  英文索引里出现的是英文表述，用中文改写反而检索不到。
+            lang: 中文年报检索参数，支持 "zh"
         """
+        if lang != "zh":
+            raise ValueError("中文年报查询改写仅支持 lang='zh'。")
         self.client = OpenAI(
             api_key=DEEPSEEK_API_KEY,
             base_url=DEEPSEEK_BASE_URL,
         )
         self.model = DEEPSEEK_MODEL
         self.num_queries = num_queries
-        self.lang = lang
 
     def rewrite(self, query: str) -> list[str]:
         """
@@ -62,21 +61,7 @@ class MultiQueryRewriter:
             查询列表（包含原始问题 + 改写后的子问题）
             如: ["原始问题", "子问题1", "子问题2", "子问题3"]
         """
-        if self.lang == "en":
-            prompt = f"""You are an information-retrieval expert. Rephrase the following question from {self.num_queries} different angles so that more complete information can be retrieved from an annual-report knowledge base.
-
-Requirements:
-1. Each rephrasing keeps the same meaning as the original, but uses different wording or a different angle
-2. You may focus on different aspects (e.g. figures, reasons, comparisons, trends)
-3. Rephrasings should be specific and suitable for searching annual reports (use common annual-report terminology)
-4. Output one rephrasing per line, no numbering, no prefix or explanation
-5. Write all rephrasings in English
-
-Original question: {query}
-
-Rephrasings:"""
-        else:
-            prompt = f"""你是一位信息检索专家。请将以下问题从 {self.num_queries} 个不同角度重新表述，以便在企业年报知识库中检索到更全面的信息。
+        prompt = f"""你是一位信息检索专家。请将以下问题从 {self.num_queries} 个不同角度重新表述，以便在企业年报知识库中检索到更全面的信息。
 
 要求：
 1. 每个改写都要保持与原始问题相同的语义，但用不同的措辞或角度

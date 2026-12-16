@@ -1,84 +1,76 @@
-"""
-Comparison Query Decomposer（对比题查询拆解）
-=============================================
-检测"哪家公司 X 更高"类型的对比题，把整句查询拆解成
-针对每家公司的聚焦子查询，确保每家公司的数据都被检索到。
-
-为什么需要这个模块？
-- 对比题如 "Which company had higher total assets: A, B or C in FY2021?"
-- 直接用整句检索，向量/BM25 会被某一家公司的数据"刷屏"，
-  另一家公司的关键财务数据压根没被召回 → LLM 巧妇难为无米之炊。
-- 解法（RAG 经典策略 Query Decomposition）：
-  拆解成 "A total assets 2021"、"B total assets 2021"、"C total assets 2021"，
-  分别检索后合并，强制保证每家公司都有上下文在场。
-
-设计要点：
-- 纯规则（正则）实现，零 API 调用、零延迟。
-  因为 ERC 对比题格式高度规整：公司名在双引号内、指标紧跟 higher、
-  年份在 fiscal year 后，正则 100% 可靠。
-- 只在确认是对比题时才生效，其他题型完全不受影响。
-"""
+"""Build one retrieval query per company for supported Chinese comparisons."""
 
 import re
+from unicodedata import normalize
+
+from src.utils.report_metadata import split_report_year
+
+
+_COMPARISON = re.compile(r"谁的|哪家|哪一|比较|对比|相比|相差|差额|高于|低于|分别|更高|更低")
+_YEAR = re.compile(r"(?<!\d)((?:19|20)\d{2})(?!\d)")
+_METRIC_RULES = (
+    (r"营业总收入", "营业总收入"),
+    (r"营业\(总\)收入|营业收入|营收", "营业收入"),
+    (r"归属于(?:上市公司|母公司)股东的净利润|归母净利润", "归母净利润"),
+    (r"净利润", "净利润"),
+    (r"总资产|资产总计|资产总额", "总资产"),
+    (r"净资产", "净资产"),
+    (r"经营活动产生的现金流量净额|经营现金流(?:量净额)?", "经营现金流"),
+    (r"研发投入", "研发投入"),
+    (r"基本每股收益|每股收益", "每股收益"),
+    (r"利润总额", "利润总额"),
+)
+_METRIC = re.compile("|".join(f"(?P<m{i}>{pattern})" for i, (pattern, _) in enumerate(_METRIC_RULES)))
+
+
+def _company_mentions(question: str, inventory) -> list[tuple[int, int, str]]:
+    matches = []
+    for company in inventory:
+        label = normalize("NFKC", company).casefold()
+        aliases = [label]
+        if label.endswith("a") and len(label) > 2 and "\u3400" <= label[-2] <= "\u9fff":
+            aliases.append(label[:-1])
+        for alias in aliases:
+            position = question.find(alias)
+            if alias and position >= 0:
+                matches.append((position, position + len(alias), company))
+                break
+
+    companies = []
+    end = 0
+    for start, stop, company in sorted(matches, key=lambda hit: (hit[0], -hit[1], hit[2])):
+        if start >= end:
+            companies.append((start, stop, company))
+            end = stop
+    return companies
 
 
 class ComparisonDecomposer:
-    """对比题检测与查询拆解器"""
+    """Recognize comparisons involving catalog companies and one metric."""
 
-    def __init__(self):
-        # 公司名：双引号内的内容（ERC 题目格式固定，如 "MITSUI O.S.K. LINES"）
-        self._company_pattern = re.compile(r'"([^"]+)"')
-        # 指标：higher（可带 a/an/the）之后，直到冒号 : 或逗号+引号 ," 为止
-        # 例：higher shareholders' equity: ... → 提取 shareholders' equity
-        self._metric_pattern = re.compile(
-            r'higher\s+(?:a\s+|an\s+|the\s+)?(.+?)(?::|,\s*")',
-            re.IGNORECASE,
-        )
-        # 年份：fiscal year 后的 4 位数字
-        self._year_pattern = re.compile(r'fiscal\s+year\s+(\d{4})', re.IGNORECASE)
-
-    def detect(self, query: str) -> dict:
-        """
-        检测是否为对比题，并提取结构化信息。
-
-        参数:
-            query: 用户原始问题
-
-        返回:
-            {
-                "is_comparison": bool,        # 是否为对比题
-                "companies": list[str],       # 参与对比的公司名列表
-                "metric": str,                # 对比的指标（如 total assets）
-                "year": str,                  # 财年（如 2021，可能为空）
-                "per_company_queries": list,  # 按公司拆解的子查询
-            }
-        """
-        companies = self._company_pattern.findall(query)
-
-        metric_match = self._metric_pattern.search(query)
-        metric = metric_match.group(1).strip() if metric_match else ""
-        # 清理末尾残留标点（正则可能多抓到逗号/冒号）
-        metric = re.sub(r'[,:;]+$', '', metric).strip()
-
-        year_match = self._year_pattern.search(query)
-        year = year_match.group(1) if year_match else ""
-
-        # 判定：至少两家公司 + 抽到了指标，才算对比题
-        is_comparison = len(companies) >= 2 and bool(metric)
-
-        # 为每家公司生成一条聚焦子查询：公司名 + 指标 + 年份
-        # 这种查询向量/关键词都高度聚焦于"该公司的这个指标"，
-        # 比整句查询更能精准召回每家公司的财务数据。
-        per_company_queries = []
-        if is_comparison:
-            for c in companies:
-                q = f"{c} {metric} {year}".strip() if year else f"{c} {metric}".strip()
-                per_company_queries.append(q)
-
+    def detect(self, query: str, inventory=()) -> dict:
+        question = normalize("NFKC", query).casefold()
+        mentions = _company_mentions(question, inventory) if _COMPARISON.search(question) else []
+        companies = [company for _, _, company in mentions]
+        report_year, metric_question = split_report_year(question)
+        years = set(_YEAR.findall(metric_question))
+        metrics = {
+            _METRIC_RULES[int(match.lastgroup[1:])][1] for match in _METRIC.finditer(question)
+        }
+        valid = 2 <= len(companies) <= 4 and len(years) <= 1 and len(metrics) == 1
+        year = next(iter(years), report_year) if len(years) <= 1 else ""
+        metric = next(iter(metrics)) if len(metrics) == 1 else ""
+        if valid and report_year and year != report_year:
+            # A year stated between company names may qualify only the first company.
+            shared_question = f"{question[:mentions[0][0]]} {question[mentions[-1][1]:]}"
+            shared_report, shared_metric = split_report_year(shared_question)
+            valid = shared_report == report_year and year in _YEAR.findall(shared_metric)
+        per_company = [
+            f"{company} {year} {metric}" if year else f"{company} {metric}"
+            for company in companies
+        ] if valid else []
         return {
-            "is_comparison": is_comparison,
-            "companies": companies,
-            "metric": metric,
-            "year": year,
-            "per_company_queries": per_company_queries,
+            "is_comparison": valid, "companies": companies, "metric": metric,
+            "year": year, "report_year": report_year if valid else "",
+            "per_company_queries": per_company,
         }

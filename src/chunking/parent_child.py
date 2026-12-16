@@ -7,13 +7,14 @@ v3 变化：切片逻辑已移入 semantic_chunker.py（双层语义切分），
 本模块只负责序列化和统计。
 
 输出文件（存到 CHUNKS_DIR）：
-- {company}_children.json  : 所有子块（Phase 4 做 embedding 的输入）
-- {company}_parents.json   : 所有父块（检索时做上下文扩展）
-- {company}_mapping.json   : child_id → parent_id 映射表
-- {company}_stats.json     : 统计信息
+- {document_id}_children.json  : 所有子块（Phase 4 做 embedding 的输入）
+- {document_id}_parents.json   : 所有父块（检索时做上下文扩展）
+- {document_id}_mapping.json   : child_id → parent_id 映射表
+- {document_id}_stats.json     : 统计信息
 """
 
 import json
+import re
 from dataclasses import asdict
 from pathlib import Path
 
@@ -39,23 +40,29 @@ class ParentChildBuilder:
         parent_chunks: list[ParentChunk],
         company: str,
         output_dir: Path = CHUNKS_DIR,
+        *,
+        document_id: str | None = None,
     ) -> dict:
         """
-        保存切片结果到 JSON 文件。
+        保存切片结果到 JSON 文件。document_id 为缓存文件名的标识。
+        旧有调用可以省略 document_id，文件名沿用公司名称。
 
         返回:
             统计信息字典
         """
+        stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", document_id or company).strip(" .")
+        if not stem:
+            raise ValueError("切片文件标识不能为空")
         ensure_dir(output_dir)
 
         # ── 子块文件 ──
-        children_path = output_dir / f"{company}_children.json"
+        children_path = output_dir / f"{stem}_children.json"
         children_data = [asdict(c) for c in child_chunks]
         with open(children_path, "w", encoding="utf-8") as f:
             json.dump(children_data, f, ensure_ascii=False)
 
         # ── 父块文件 ──
-        parents_path = output_dir / f"{company}_parents.json"
+        parents_path = output_dir / f"{stem}_parents.json"
         parents_data = []
         for p in parent_chunks:
             d = asdict(p)
@@ -65,7 +72,7 @@ class ParentChildBuilder:
             json.dump(parents_data, f, ensure_ascii=False)
 
         # ── 映射表 ──
-        mapping_path = output_dir / f"{company}_mapping.json"
+        mapping_path = output_dir / f"{stem}_mapping.json"
         mapping = {c.child_id: c.parent_id for c in child_chunks}
         with open(mapping_path, "w", encoding="utf-8") as f:
             json.dump(mapping, f, ensure_ascii=False)
@@ -87,7 +94,7 @@ class ParentChildBuilder:
             ),
         }
 
-        stats_path = output_dir / f"{company}_stats.json"
+        stats_path = output_dir / f"{stem}_stats.json"
         with open(stats_path, "w", encoding="utf-8") as f:
             json.dump(stats, f, ensure_ascii=False, indent=2)
 

@@ -43,16 +43,15 @@ class HyDERewriter:
         """初始化 DeepSeek 客户端
 
         参数:
-            lang: 语言，"zh"=中文 Prompt，"en"=英文 Prompt。
-                  必须与知识库语言一致——否则生成的假设文档语言和索引不匹配，
-                  向量检索会被严重污染（例如英文库里塞进一段中文假设文档）。
+            lang: 中文年报检索参数，支持 "zh"
         """
+        if lang != "zh":
+            raise ValueError("中文年报查询改写仅支持 lang='zh'。")
         self.client = OpenAI(
             api_key=DEEPSEEK_API_KEY,
             base_url=DEEPSEEK_BASE_URL,
         )
         self.model = DEEPSEEK_MODEL
-        self.lang = lang
 
     def rewrite(self, query: str) -> str:
         """
@@ -64,11 +63,7 @@ class HyDERewriter:
         返回:
             假设文档文本（一段"假装是答案"的文字）
         """
-        # 根据知识库语言选择 Prompt（假设文档语言必须和索引语言一致）
-        if self.lang == "en":
-            prompt = self._build_prompt_en(query)
-        else:
-            prompt = self._build_prompt_zh(query)
+        prompt = self._build_prompt(query)
 
         try:
             response = self.client.chat.completions.create(
@@ -85,7 +80,7 @@ class HyDERewriter:
             print(f"[HyDE] API 调用失败: {e}，使用原始查询")
             return query
 
-    def _build_prompt_zh(self, query: str) -> str:
+    def _build_prompt(self, query: str) -> str:
         """中文 HyDE Prompt（用于中文年报知识库）。"""
         # 提示词设计要点：
         # 1. 让 LLM 扮演"年报撰写者"，生成一段看起来像年报内容的文字
@@ -102,22 +97,3 @@ class HyDERewriter:
 问题：{query}
 
 年报原文片段："""
-
-    def _build_prompt_en(self, query: str) -> str:
-        """英文 HyDE Prompt（用于英文年报知识库）。
-
-        关键：生成的假设文档必须是英文，且用词贴近英文年报的表达习惯
-        （如 "During the fiscal year", "year-over-year", "USD/million" 等），
-        这样它的向量才能和英文索引中的真实段落靠近。
-        """
-        return f"""You are an annual-report writing expert for a publicly listed company. Based on the question below, write a passage that reads like verbatim annual-report text.
-
-Requirements:
-1. Tone and format must resemble a real annual report (use phrases like "During the fiscal year", "year-over-year", "in millions of USD", etc.)
-2. You may invent specific figures; they need not be real, but should be plausible
-3. Keep it to 80-150 words
-4. Output ONLY the passage, with no prefix, explanation, or label
-
-Question: {query}
-
-Annual report excerpt:"""

@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!requirements-local.txt
+!requirements-feishu.txt
+!run_finance.py
+!run_chunking.py
+!run_indexing.py
+!src/
+!src/**/*.py
+!app/
+!app/**/*.py
+**/.env*
+**/.*secrets*
+**/*.dpapi
+**/__pycache__/
+**/*.pyc

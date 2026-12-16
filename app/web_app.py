@@ -25,9 +25,12 @@ Phase 8：Gradio Web 界面
 import sys
 import json
 import shutil
-import hashlib
 import asyncio
-import logging
+import os
+from html import escape
+from threading import RLock
+from tempfile import NamedTemporaryFile
+from uuid import uuid4
 import time
 from pathlib import Path
 from datetime import datetime
@@ -38,9 +41,13 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 import gradio as gr
 
-from src.config import DATA_DIR, INDEX_DIR, ERC_DATA_DIR, ERC_INDEX_DIR
+from src.agent import ReActAgent
+from src.agent.assistant import AnnualReportAssistant
+from src.finance.store import FinanceStore
+from src.config import DATA_DIR, INDEX_DIR, DEEPSEEK_API_KEY
+from src.pdf_loader.admission import check_report_pdf
 from src.pipeline.rag_pipeline import RAGPipeline
-from src.utils.helpers import get_logger
+from src.utils.helpers import compute_file_sha1, get_logger
 
 logger = get_logger("web_app")
 
@@ -51,6 +58,7 @@ logger = get_logger("web_app")
 
 # RAG 管道单例 —— 延迟初始化，首次问答时才加载模型和索引
 _pipeline: RAGPipeline | None = None
+_state_lock = RLock()
 
 # SHA1 → PDF 文件名 的缓存（避免每次都读文件算哈希）
 _sha1_cache: dict[str, str] | None = None
@@ -65,64 +73,48 @@ def get_pipeline() -> RAGPipeline:
     - 单例模式保证整个 Web 应用共享同一份模型和索引
     """
     global _pipeline
-    if _pipeline is None:
-        logger.info("[WebApp] 首次使用，初始化 RAGPipeline（加载模型+索引）...")
-        _pipeline = RAGPipeline(use_rewrite=True)
-        logger.info("[WebApp] RAGPipeline 就绪 ✓")
-    return _pipeline
+    with _state_lock:
+        if _pipeline is None:
+            _pipeline = RAGPipeline(use_rewrite=True)
+        return _pipeline
 
 
-# ── 知识库语言选项映射 ──
-# 中文年报用默认索引（index_dir=None 走 config.INDEX_DIR，lang="zh"）
-# 英文年报用独立的 ERC 索引（index_erc/，lang="en"，BM25 用英文分词）
-# 切换语言时，BGE-M3 / Reranker 模型是共享的，只换索引文件，不会重复占显存
-LANG_OPTIONS = {
-    "🇨🇳 中文年报（德明利等11家）": {"index_dir": None, "lang": "zh"},
-    "🇬🇧 英文年报（TransUnion等20家）": {"index_dir": ERC_INDEX_DIR, "lang": "en"},
-}
+REACT_MODE = "ReAct 智能体"
+BASELINE_MODE = "RAG 基线"
+_assistants = {}
 
 
-def switch_kb_lang(lang_label: str) -> str:
-    """根据下拉框选择的语言，切换 pipeline 使用的索引。
+def _run_question(question, history, rewrite, mode, verify):
+    if mode == REACT_MODE:
+        with _state_lock:
+            key = (rewrite, verify)
+            if key not in _assistants:
+                agent = None
+                if DEEPSEEK_API_KEY and DEEPSEEK_API_KEY != "your_api_key_here":
+                    agent = ReActAgent(get_pipeline(), verify=verify, use_rewrite=rewrite)
+                _assistants[key] = AnnualReportAssistant(agent)
+            assistant = _assistants[key]
+        return assistant.ask(question, history)
+    return get_pipeline().ask(question, use_rewrite=rewrite)
 
-    参数:
-        lang_label: 下拉框显示的中文/英文标签
-    返回:
-        状态提示文字（显示在状态栏）
-    """
-    opt = LANG_OPTIONS.get(lang_label, LANG_OPTIONS["🇨🇳 中文年报（德明利等11家）"])
-    pipeline = get_pipeline()
-    pipeline.switch_index(opt["index_dir"], opt["lang"])
-    logger.info(f"[WebApp] 切换知识库 → {lang_label}")
-    return f"🔄 已切换到 {lang_label}"
+
+def _run_search(question, rewrite):
+    return get_pipeline().search(question, use_rewrite=rewrite)
 
 
 def get_sha1_map() -> dict[str, str]:
-    """构建 PDF 文件 SHA1 → 文件名 的映射（带缓存）。
-
-    引用标注中存的是 PDF 的 SHA1 哈希（如 '52cca6c1...'），
-    用户看不懂，需要转成文件名（如 '德明利：2025年年度报告.pdf'）。
-
-    同时扫描中文 PDF 目录和英文 PDF 目录，确保两套知识库的引用都能正确显示。
-    """
     global _sha1_cache
-    if _sha1_cache is None:
-        _sha1_cache = {}
-        # 扫描中文年报目录
-        for pdf_path in DATA_DIR.glob("*.pdf"):
-            try:
-                sha1 = hashlib.sha1(pdf_path.read_bytes()).hexdigest()
-                _sha1_cache[sha1] = pdf_path.name
-            except Exception:
-                pass  # 跳过读取失败的文件
-        # 扫描英文年报目录（ERC 评测用的 20 份英文 PDF）
-        for pdf_path in ERC_DATA_DIR.glob("*.pdf"):
-            try:
-                sha1 = hashlib.sha1(pdf_path.read_bytes()).hexdigest()
-                _sha1_cache[sha1] = pdf_path.name
-            except Exception:
-                pass
-    return _sha1_cache
+    with _state_lock:
+        if _sha1_cache is None:
+            names = {}
+            for path in sorted(DATA_DIR.glob("*.pdf")):
+                try:
+                    check_report_pdf(path)
+                    names[compute_file_sha1(path)] = path.name
+                except (OSError, ValueError):
+                    logger.warning("无法读取年报文件 %s", path.name)
+            _sha1_cache = names
+        return _sha1_cache
 
 
 def sha1_to_name(sha1: str) -> str:
@@ -148,7 +140,11 @@ def get_pdf_list() -> list[dict]:
     """扫描 data/raw_pdfs/ 目录，返回所有 PDF 的基本信息。"""
     pdfs = []
     for pdf_path in sorted(DATA_DIR.glob("*.pdf")):
-        stat = pdf_path.stat()
+        try:
+            check_report_pdf(pdf_path)
+            stat = pdf_path.stat()
+        except (OSError, ValueError):
+            continue
         pdfs.append({
             "文件名": pdf_path.name,
             "大小": f"{stat.st_size / 1024 / 1024:.1f} MB",
@@ -211,6 +207,8 @@ def upload_pdfs(files, progress=gr.Progress(track_tqdm=False)) -> tuple[str, str
     if not files:
         return "⚠️ 未选择任何文件", format_kb_overview()
 
+    global _sha1_cache
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
     success, failed = [], []
     total = len(files)
 
@@ -221,11 +219,23 @@ def upload_pdfs(files, progress=gr.Progress(track_tqdm=False)) -> tuple[str, str
         progress(i / total, desc=f"正在上传 {fname}...")
 
         try:
-            dst = DATA_DIR / fname
-            # 同名文件加时间戳后缀，避免覆盖
-            if dst.exists():
-                dst = DATA_DIR / f"{dst.stem}_{int(time.time())}{dst.suffix}"
-            shutil.copy2(str(src_path), str(dst))
+            if src_path.suffix.lower() != ".pdf":
+                raise ValueError("请上传中文年报 PDF")
+            with NamedTemporaryFile(suffix=".tmp", dir=DATA_DIR, delete=False) as temp:
+                temporary = Path(temp.name)
+            try:
+                shutil.copy2(src_path, temporary)
+                check_report_pdf(temporary)
+                with _state_lock:
+                    dst = DATA_DIR / fname
+                    if dst.exists():
+                        if compute_file_sha1(dst) == compute_file_sha1(temporary):
+                            success.append(dst.name)
+                            continue
+                        dst = DATA_DIR / f"{dst.stem}_{uuid4().hex[:10]}{dst.suffix}"
+                    temporary.replace(dst)
+            finally:
+                temporary.unlink(missing_ok=True)
             success.append(dst.name)
             logger.info(f"[WebApp] 上传成功: {dst.name}")
         except Exception as e:
@@ -237,13 +247,24 @@ def upload_pdfs(files, progress=gr.Progress(track_tqdm=False)) -> tuple[str, str
     # 构建状态消息
     parts = []
     if success:
-        parts.append(f"✅ 成功上传 {len(success)} 个文件：{'、'.join(success)}")
+        with _state_lock:
+            _sha1_cache = None
+        parts.append(f"已接收 {len(success)} 个文件，同名同内容自动复用。{'、'.join(success)}")
+        try:
+            summary = FinanceStore().sync(DATA_DIR)
+            parts.append(f"财务库更新 {summary['indexed']} 份，保留 {summary['unchanged']} 份，共 {summary['facts']} 条指标。")
+            if summary["rejected"]:
+                parts.append("以下文件未能通过财务表校验，请检查标题、报告年度及表头。"
+                             + "、".join(summary["rejected"]))
+        except Exception as error:
+            logger.warning("Finance sync failed (%s)", type(error).__name__)
+            parts.append("财务表同步失败，请检查文件后运行 python run_finance.py。")
     if failed:
         parts.append(f"❌ 失败 {len(failed)} 个：{'、'.join(failed)}")
     parts.append("")
     parts.append(
-        "💡 **提示：** 新上传的 PDF 需要重建索引后才能被检索。\n"
-        "请在终端运行：`python run_chunking.py && python run_indexing.py`"
+        "财务表与全文检索分别更新。新文件需要重建索引才能用于原文分析。\n"
+        "请在终端依次运行 `python run_chunking.py` 和 `python run_indexing.py`，再重启网页服务。"
     )
 
     return "\n\n".join(parts), format_kb_overview()
@@ -251,6 +272,8 @@ def upload_pdfs(files, progress=gr.Progress(track_tqdm=False)) -> tuple[str, str
 
 def _resolve_file_path(file_obj) -> Path:
     """从 Gradio 文件对象中提取实际路径（兼容不同版本）。"""
+    if isinstance(file_obj, (str, Path)):
+        return Path(file_obj)
     if hasattr(file_obj, "name"):       # NamedTemporaryFile 风格
         return Path(file_obj.name)
     if hasattr(file_obj, "path"):       # FileData 风格（Gradio 5+）
@@ -279,30 +302,24 @@ def format_answer_markdown(result: dict) -> str:
         lines.append("> 无引用来源（答案可能为 N/A，表示知识库中未找到相关信息）")
         return "\n".join(lines)
 
-    # 按 cited_index 去重（同一上下文可能跨多页，只展示一次）
-    shown: set[int] = set()
+    shown = set()
     for ref in references:
         idx = ref.get("cited_index", 0)
-        if idx in shown:
+        sha1 = ref.get("pdf_sha1", "")
+        page = ref.get("page_index")
+        key = (idx, sha1, page)
+        if key in shown:
             continue
-        shown.add(idx)
+        shown.add(key)
+        company = ref.get("company") or "未知"
+        fname = ref.get("file_name") or sha1_to_name(sha1)
+        location = f"第 {page + 1} 页" if isinstance(page, int) else "报告元数据"
+        lines.append(f"**[{idx}]** {escape(fname)} · {escape(company)} · {location}")
 
-        company = ref.get("company", "未知")
-        page = ref.get("page_index", 0)  # 0-based
-        fname = sha1_to_name(ref.get("pdf_sha1", ""))
-
-        lines.append(f"**[{idx}]** 📄 {fname} · {company} · 第 {page + 1} 页")
-
-    # 性能指标（面试演示时很有说服力）
     total_time = result.get("total_time", 0)
-    gen_time = result.get("gen_timing", 0)
-    usage = result.get("usage", {})
-    lines.append("")
-    lines.append(
-        f"*⏱ 总耗时 {total_time:.1f}s（LLM 生成 {gen_time:.1f}s）"
-        f" · Token 消耗 {usage.get('total_tokens', 0)}*"
-    )
-
+    tokens = result.get("usage", {}).get("total_tokens", 0)
+    token_label = "智能体 Token" if "rounds" in result else "答案生成 Token"
+    lines.extend(["", f"*用时 {total_time:.1f} 秒 · {token_label} {tokens}*"])
     return "\n".join(lines)
 
 
@@ -345,133 +362,82 @@ def format_citation_details(result: dict) -> str:
     return "\n".join(lines)
 
 
-async def answer_question(message: str, history: list, use_rewrite: bool = True):
-    """问答处理函数（异步）。
+def format_agent_details(result: dict) -> str:
+    lines = []
+    for record in result.get("evidence", []):
+        label = escape(record.get("file_name") or record.get("company") or "年报")
+        pages = "、".join(str(num + 1) for num in record.get("page_indexes", []))
+        if pages:
+            label += f" · 第 {pages} 页"
+        quote = escape(record.get("text", "")[:1000]).replace("\n", "\n> ")
+        lines.extend([f"**{record['id']} · {label}**", "> " + quote, ""])
+    return "\n".join(lines) if lines else "*暂无可展示的引用证据*"
 
-    流程：
-      1. 把用户消息加入对话历史
-      2. 在线程池中执行 RAGPipeline.ask()（阻塞操作，不能直接在事件循环里跑）
-      3. 如果 RAG 检索到相关内容 → 展示带引用的答案
-         如果没检索到（N/A）→ 降级为普通 AI 对话 + 提示未找到
-      4. 把助手回复加入历史并返回
 
-    参数:
-        message: 用户输入的问题
-        history: 当前对话历史（Gradio messages 格式：[{role, content}, ...]）
-        use_rewrite: 是否启用 Query 改写（HyDE + Multi-Query）
+def format_tool_trace(result: dict) -> str:
+    labels = {
+        "search_reports": "检索年报", "lookup_reports": "查询报告信息",
+        "read_report_page": "核对原页", "calculate": "计算", "verify_answer": "核验答案",
+        "lookup_financials": "查询年报财务表",
+    }
+    rows = []
+    for entry in result.get("trace", []):
+        tool = labels.get(entry["tool"], entry["tool"])
+        elapsed = entry.get("elapsed_seconds", 0)
+        evidence = "、".join(entry.get("evidence_ids", []))
+        row = f"- 第 {entry['round']} 轮 · {tool} · {entry.get('status', '')} · {elapsed:.2f} 秒"
+        if evidence:
+            row += f" · 证据 {evidence}"
+        rows.append(row)
+    return "\n".join(rows) if rows else "*暂无工具调用记录*"
 
-    返回:
-        (updated_history, citation_details_md, status_md)
-    """
+
+async def answer_question(
+    message, history, use_rewrite=True, mode=BASELINE_MODE, verify=True,
+):
+    history = history or []
     if not message or not message.strip():
-        return history, "", ""
-
-    # 先把用户消息加入历史（界面上立即显示）
-    history = history + [{"role": "user", "content": message}]
-
+        return history, "", "", ""
+    question = message.strip()
+    chat = history + [{"role": "user", "content": question}]
+    if mode != REACT_MODE and (not DEEPSEEK_API_KEY or DEEPSEEK_API_KEY == "your_api_key_here"):
+        answer = "请配置生成模型服务。可在检索可视化页查看年报证据。"
+        return chat + [{"role": "assistant", "content": answer}], "", "待配置模型", ""
     try:
-        pipeline = get_pipeline()
-
-        # asyncio.to_thread：把阻塞的 RAG 调用放到线程池执行，
-        # 这样 Gradio 的事件循环不会被卡住，界面保持响应。
         result = await asyncio.to_thread(
-            pipeline.ask, message.strip(), use_rewrite
+            _run_question, question, history, use_rewrite, mode, verify
         )
-
-        # ── 判断 RAG 是否真正检索到了有用内容 ──
-        # 条件：答案为 N/A，或者没有任何引用来源
-        is_na = (
-            result.get("value", "").strip().upper() == "N/A"
-            or not result.get("references")
-        )
-
-        if is_na:
-            # 知识库没找到 → 直接告知用户，不做降级对话（避免 LLM 编造内容）
-            total_t = result.get("total_time", 0)
-            answer_md = (
-                "⚠️ **知识库中未检索到与您问题相关的内容。**\n\n"
-                "可能的原因：\n"
-                "- 该信息不在当前知识库收录的年报中\n"
-                "- 问题表述与年报原文差异较大\n\n"
-                "建议：换个关键词或问法重试。"
-            )
-            details_md = "*本次未使用知识库检索结果*"
-            status_md = f"⚠️ 未检索到相关内容 · 检索耗时 {total_t:.1f}s"
+        status = result.get("status")
+        trace = format_tool_trace(result) if mode == REACT_MODE else ""
+        if status == "chat":
+            answer, details, label = result["answer"], "", "对话"
+        elif status == "clarification":
+            answer = result.get("answer") or "请补充公司名称、报告期或财务指标。"
+            details, label = "", "需要补充信息"
+        elif status == "error":
+            answer = "本次问答失败，请检查模型服务与索引。"
+            details, label = "", "问答执行失败"
+        elif result.get("value") == "N/A" or not result.get("references"):
+            answer = result["answer"] if result.get("reason") == "needs_retrieval" else "当前知识库中的证据不足，无法核实该问题。"
+            details, label = "", "证据不足"
         else:
-            # 正常 RAG 回答
-            answer_md = format_answer_markdown(result)
-            details_md = format_citation_details(result)
-            n_ctx = len(result.get("parent_contexts", []))
-            total_t = result.get("total_time", 0)
-            status_md = f"✅ 回答完成 · 检索到 {n_ctx} 个相关段落 · 总耗时 {total_t:.1f}s"
+            answer = format_answer_markdown(result)
+            details = format_agent_details(result) if mode == REACT_MODE else format_citation_details(result)
+            label = "回答完成"
+        if result.get("route") == "finance":
+            label += " · 财务表查询"
+        elif mode == REACT_MODE and result.get("rounds"):
+            label += f" · {result.get('rounds', 0)} 轮决策"
+        label += f" · {result.get('total_time', 0):.1f} 秒"
+    except FileNotFoundError:
+        answer = "找不到中文年报索引，请先构建索引。"
+        details, label, trace = "", "索引缺失", ""
+    except Exception:
+        logger.exception("问答执行失败")
+        answer = "本次问答失败，请检查模型服务与索引。"
+        details, label, trace = "", "问答执行失败", ""
+    return chat + [{"role": "assistant", "content": answer}], details, label, trace
 
-    except Exception as e:
-        logger.error(f"[WebApp] 问答出错: {e}", exc_info=True)
-        answer_md = f"❌ 出错了：{e}"
-        details_md = f"*错误详情：{e}*"
-        status_md = f"❌ 错误：{e}"
-
-    # 把助手回复加入历史
-    history = history + [{"role": "assistant", "content": answer_md}]
-
-    return history, details_md, status_md
-
-
-async def _fallback_chat(message: str, history: list) -> str:
-    """RAG 未检索到内容时的降级对话。
-
-    直接调用 DeepSeek 进行普通对话（不限制"只用上下文回答"），
-    让 AI 像正常聊天一样回复，同时在末尾提示知识库未找到。
-
-    为什么需要这个？
-    - 用户可能说"你好"、"谢谢"、"你是谁"等闲聊，这些不需要检索知识库
-    - 也可能问了知识库里确实没有的问题，AI 至少可以礼貌地回应
-    - 比冷冰冰的 "N/A" 体验好得多
-    """
-    from src.config import DEEPSEEK_API_KEY, DEEPSEEK_BASE_URL, DEEPSEEK_MODEL
-
-    # 构建对话上下文（取最近 6 轮，避免 token 超限）
-    messages = [{"role": "system", "content": (
-        "你是一个企业年报知识库助手。当前用户的提问在知识库中没有找到相关内容，"
-        "请你以友好、专业的方式回应。如果是闲聊（如打招呼、感谢等），正常回应即可。"
-        "如果是知识性问题，坦诚告知知识库中暂无相关信息，并尝试给出通用建议。"
-        "回复简洁，不超过 200 字。"
-    )}]
-
-    # 加入最近的对话历史（让 AI 知道上下文）
-    for msg in history[-12:]:
-        role = "user" if msg.get("role") == "user" else "assistant"
-        # 只取纯文本，去掉 Markdown 格式
-        content = msg.get("content", "")
-        if role == "assistant" and "---" in content:
-            content = content.split("---")[0].strip()
-        if content:
-            messages.append({"role": role, "content": content})
-
-    try:
-        from openai import OpenAI
-        client = OpenAI(api_key=DEEPSEEK_API_KEY, base_url=DEEPSEEK_BASE_URL)
-        response = await asyncio.to_thread(
-            client.chat.completions.create,
-            model=DEEPSEEK_MODEL,
-            messages=messages,
-            temperature=0.7,
-            max_tokens=512,
-            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
-        )
-        reply = response.choices[0].message.content.strip()
-    except Exception as e:
-        logger.warning(f"[WebApp] 降级对话调用失败: {e}")
-        reply = "抱歉，我暂时无法回答这个问题。"
-
-    # 加上知识库提示
-    reply += "\n\n---\n*💡 提示：以上为普通对话回复，知识库中未检索到相关内容。*"
-    return reply
-
-
-# ════════════════════════════════════════════════════════════
-# Tab 3：检索可视化 —— 格式化 & 事件处理
-# ════════════════════════════════════════════════════════════
 
 def format_search_summary(result: dict) -> str:
     """格式化检索管道的概要信息（Query 改写、各步骤耗时等）。"""
@@ -551,7 +517,7 @@ def format_chunk_details(parent_contexts: list[dict]) -> str:
     return "\n".join(lines)
 
 
-async def retrieve_and_visualize(question: str, use_rewrite: bool = True, lang_label: str = None):
+async def retrieve_and_visualize(question: str, use_rewrite: bool = True):
     """检索可视化处理函数（异步）。
 
     只执行检索管道（不调用 LLM 生成答案），速度更快，
@@ -564,16 +530,7 @@ async def retrieve_and_visualize(question: str, use_rewrite: bool = True, lang_l
         return "*请输入问题*", [], "*无详情*"
 
     try:
-        # 按选中的知识库切换索引（与问答对话共用同一个 pipeline 单例）
-        if lang_label:
-            switch_kb_lang(lang_label)
-        pipeline = get_pipeline()
-
-        # 根据是否启用改写，选择不同的检索方法
-        if use_rewrite:
-            result = await asyncio.to_thread(pipeline.search, question.strip())
-        else:
-            result = await asyncio.to_thread(pipeline.search_simple, question.strip())
+        result = await asyncio.to_thread(_run_search, question.strip(), use_rewrite)
 
         # 1. 检索概要
         summary_md = format_search_summary(result)
@@ -622,16 +579,11 @@ def create_ui() -> gr.Blocks:
       底部信息
     """
     with gr.Blocks(
-        title="企业 RAG 知识库问答系统",
+        title="中文企业年报问答",
         # Gradio 6 中 theme 和 css 已移至 launch()，见下方启动入口
     ) as demo:
 
-        # ── 顶部标题 ──
-        gr.Markdown(
-            "# 🏢 企业 RAG 知识库问答系统\n"
-            "基于 **DeepSeek v4 Flash + BGE-M3 + FAISS** 的年报智能问答 · "
-            "语义切片 · 混合检索 · Rerank 重排序 · 引用溯源"
-        )
+        gr.Markdown("# 中文企业年报问答")
 
         # ════════════════════════════════════════
         # Tab 1：📦 知识库管理
@@ -645,11 +597,11 @@ def create_ui() -> gr.Blocks:
 
                 # 右侧：PDF 上传区
                 with gr.Column(scale=1):
-                    gr.Markdown("### 📤 上传 PDF 年报")
+                    gr.Markdown("### 上传中文年报 PDF")
                     pdf_upload = gr.File(
                         file_count="multiple",
                         file_types=[".pdf"],
-                        label="选择 PDF 文件（支持批量）",
+                        label="选择可选取正文的 PDF 文件（支持批量）",
                     )
                     upload_btn = gr.Button("⬆️ 上传并保存", variant="primary")
                     upload_status = gr.Markdown()
@@ -671,25 +623,17 @@ def create_ui() -> gr.Blocks:
         with gr.Tab("💬 问答对话"):
             # 选项栏
             with gr.Row():
-                # 知识库语言选择（中文年报 / 英文年报）
-                # 切换时只换索引文件，BGE-M3/Reranker 模型共享，不重复占显存
-                kb_lang = gr.Dropdown(
-                    choices=list(LANG_OPTIONS.keys()),
-                    value="🇨🇳 中文年报（德明利等11家）",
-                    label="知识库",
-                    scale=2,
+                qa_mode = gr.Radio(
+                    choices=[REACT_MODE, BASELINE_MODE], value=REACT_MODE, label="问答模式", scale=2
                 )
-                use_rewrite_chat = gr.Checkbox(
-                    value=True,
-                    label="启用 Query 改写",
-                    scale=2,
-                )
+                use_rewrite_chat = gr.Checkbox(value=False, label="检索查询改写", scale=1)
+                verify_answer = gr.Checkbox(value=True, label="ReAct 答案校验", scale=1)
                 clear_btn = gr.Button("🗑️ 清空对话", size="sm", scale=1)
 
             # 聊天框（Gradio 6 默认使用 messages 格式，支持 Markdown 渲染）
             chatbot = gr.Chatbot(
                 height=420,
-                placeholder="输入问题开始对话，例如：德明利2024年营业收入是多少？",
+                placeholder="输入问题，例如德明利 2025 年营业收入是多少？",
             )
 
             # 输入区
@@ -704,10 +648,10 @@ def create_ui() -> gr.Blocks:
             # 示例问题（点击自动填入输入框，方便面试演示）
             gr.Examples(
                 examples=[
-                    ["德明利2024年营业收入是多少？"],
-                    ["顺络电子的主要产品有哪些？"],
-                    ["What was the revenue of TD SYNNEX in 2023?"],
-                    ["Who is the CEO of TransUnion?"],
+                    ["德明利2025年营业收入是多少？"],
+                    ["顺络电子2025年归母净利润是多少？"],
+                    ["晶方科技和华明装备2025年谁的营业收入更高？"],
+                    ["陕国投Ａ的股票代码是什么？"],
                 ],
                 inputs=[msg_input],
                 examples_per_page=4,
@@ -717,37 +661,26 @@ def create_ui() -> gr.Blocks:
             with gr.Accordion("📚 引用来源详情（点击展开查看原文）", open=False):
                 citation_details = gr.Markdown("*提问后此处显示引用原文*")
 
-            # 状态栏
+            with gr.Accordion("智能体工具调用", open=False):
+                tool_trace = gr.Markdown()
             qa_status = gr.Markdown()
 
-            # ── 事件处理 ──
-            # 包装一层：先按选中的知识库切换索引，再调用 async handler
-            async def chat_respond(message, history, use_rewrite, lang_label):
-                # 确保 pipeline 用的是当前选中的知识库（中英文切换）
-                switch_kb_lang(lang_label)
-                updated_history, details, status = await answer_question(
-                    message, history, use_rewrite
+            async def chat_respond(message, history, rewrite, mode, verify):
+                updated, details, status, trace = await answer_question(
+                    message, history, rewrite, mode, verify
                 )
-                # 返回 4 个值：更新后的历史 + 清空输入框 + 引用详情 + 状态
-                return updated_history, "", details, status
+                return updated, "", details, status, trace
 
-            # Enter 键发送
-            msg_input.submit(
-                fn=chat_respond,
-                inputs=[msg_input, chatbot, use_rewrite_chat, kb_lang],
-                outputs=[chatbot, msg_input, citation_details, qa_status],
-            )
-            # 按钮发送
-            send_btn.click(
-                fn=chat_respond,
-                inputs=[msg_input, chatbot, use_rewrite_chat, kb_lang],
-                outputs=[chatbot, msg_input, citation_details, qa_status],
-            )
-            # 清空对话
-            clear_btn.click(
-                fn=lambda: ([], "", "*提问后此处显示引用原文*", ""),
-                outputs=[chatbot, msg_input, citation_details, qa_status],
-            )
+            chat_inputs = [msg_input, chatbot, use_rewrite_chat, qa_mode, verify_answer]
+            chat_outputs = [chatbot, msg_input, citation_details, qa_status, tool_trace]
+            msg_input.submit(fn=chat_respond, inputs=chat_inputs, outputs=chat_outputs)
+            send_btn.click(fn=chat_respond, inputs=chat_inputs, outputs=chat_outputs)
+
+            def clear_chat():
+                return [], "", "", "", ""
+
+            clear_btn.click(fn=clear_chat, outputs=chat_outputs)
+            qa_mode.change(fn=clear_chat, outputs=chat_outputs)
 
         # ════════════════════════════════════════
         # Tab 3：🔬 检索可视化
@@ -764,15 +697,8 @@ def create_ui() -> gr.Blocks:
                     scale=4,
                     show_label=False,
                 )
-                viz_rewrite = gr.Checkbox(value=True, label="Query 改写", scale=1)
+                viz_rewrite = gr.Checkbox(value=False, label="检索查询改写", scale=1)
                 viz_btn = gr.Button("🔍 执行检索", variant="primary", scale=1)
-
-            # 知识库语言选择（与问答对话独立，方便对比中英文检索效果）
-            viz_lang = gr.Dropdown(
-                choices=list(LANG_OPTIONS.keys()),
-                value="🇨🇳 中文年报（德明利等11家）",
-                label="知识库",
-            )
 
             # 检索概要（改写详情 + 耗时分解）
             viz_summary = gr.Markdown()
@@ -790,27 +716,16 @@ def create_ui() -> gr.Blocks:
             with gr.Accordion("📄 完整 Chunk 文本（点击展开）", open=False):
                 chunk_details = gr.Markdown("*执行检索后此处显示详情*")
 
-            # ── 事件处理 ──
-            async def viz_respond(question, use_rewrite, lang_label):
-                return await retrieve_and_visualize(question, use_rewrite, lang_label)
-
             viz_btn.click(
-                fn=viz_respond,
-                inputs=[viz_input, viz_rewrite, viz_lang],
+                fn=retrieve_and_visualize,
+                inputs=[viz_input, viz_rewrite],
                 outputs=[viz_summary, chunks_table, chunk_details],
             )
             viz_input.submit(
-                fn=viz_respond,
-                inputs=[viz_input, viz_rewrite, viz_lang],
+                fn=retrieve_and_visualize,
+                inputs=[viz_input, viz_rewrite],
                 outputs=[viz_summary, chunks_table, chunk_details],
             )
-
-        # ── 底部信息 ──
-        gr.Markdown(
-            "---\n"
-            "*技术栈：DeepSeek v4 Flash · BGE-M3 · FAISS · BM25 · "
-            "Cross-Encoder Reranker · Gradio*"
-        )
 
     return demo
 
@@ -831,8 +746,8 @@ if __name__ == "__main__":
     # Gradio 6：theme 和 css 通过 launch() 传入
     # 注意：Gradio 6 已移除 show_api 参数（API 文档默认隐藏，无需手动关闭）
     demo.launch(
-        server_name="0.0.0.0",  # 允许局域网访问（面试演示时方便其他设备查看）
-        server_port=7860,
+        server_name=os.getenv("RAG_SERVER_HOST", "127.0.0.1"),
+        server_port=int(os.getenv("RAG_SERVER_PORT", "7860")),
         share=False,            # 不创建公网链接（安全）
         theme=gr.themes.Soft(primary_hue="blue", secondary_hue="gray"),
         css="""

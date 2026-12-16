@@ -17,7 +17,7 @@ Query Router（自适应检索策略路由器）
   - 纯规则实现（正则 + 关键词），零 API 调用、零延迟
   - 返回策略配置 dict，由 RAGPipeline 读取并决定启用哪些组件
   - 向后兼容：如果路由器判断不了（返回 "general"），走原有全量管道
-  - 中英文双语支持（中文年报 + ERC 英文年报）
+  - 识别中文年报问答的常见题型
 
 面试讲解要点：
   "不同问题类型需要不同检索策略"是 RAG 工程化的核心思想。
@@ -137,29 +137,6 @@ _CN_COMPLEX_PATTERNS = [
     re.compile(r"分别是谁"),  # 多人名题（需要多人检索）
 ]
 
-# ── 英文模式（ERC 评测）──
-
-_EN_NAME_PATTERNS = [
-    re.compile(r"(who|which person).*(ceo|cfo|chairman|director|president)", re.I),
-    re.compile(r"(ceo|cfo|chairman|director|president).*(name|who)", re.I),
-]
-
-_EN_METRIC_PATTERNS = [
-    re.compile(r"what was the .*(revenue|income|assets|liabilities|equity|margin|cash flow)", re.I),
-    re.compile(r"how (much|many).*(revenue|income|assets|spend|expense)", re.I),
-    re.compile(r"(total|net|gross|free cash).*(revenue|income|assets|flow)", re.I),
-]
-
-_EN_COMPARISON_PATTERN = re.compile(
-    r"which company had (a )?higher", re.I
-)
-
-_EN_COMPLEX_PATTERNS = [
-    re.compile(r"(increase|decrease|change|growth).*(rate|percent|ratio)", re.I),
-    re.compile(r"(did|does|was).*(exceed|surpass|more than|less than)", re.I),
-]
-
-
 class QueryRouter:
     """自适应检索策略路由器
 
@@ -182,9 +159,10 @@ class QueryRouter:
     def __init__(self, lang: str = "zh"):
         """
         参数:
-            lang: 语言，"zh" 用中文规则，"en" 用英文规则
+            lang: 中文年报检索参数，支持 "zh"
         """
-        self.lang = lang
+        if lang != "zh":
+            raise ValueError("中文年报路由仅支持 lang='zh'。")
 
     def route(self, query: str) -> dict:
         """对问题进行分类，返回策略配置。
@@ -207,7 +185,7 @@ class QueryRouter:
         strategy["query_type"] = qtype
 
         logger.info(
-            f"  [QueryRouter] '{query[:40]}...' → {qtype} "
+            f"  [QueryRouter] {len(query)} chars → {qtype} "
             f"(hyde={strategy['use_hyde']}, mq={strategy['use_multi_query']}, "
             f"summary={strategy['inject_summary_page']})"
         )
@@ -223,15 +201,6 @@ class QueryRouter:
           说明核心意图是"判断/推理"而非"提取数字"，应走全量管道
         - metric：纯粹的"XX是多少"才走财务指标策略
         """
-
-        # 1. 对比题（最高优先级，因为有专用检索分支）
-        if self.lang == "en":
-            if _EN_COMPARISON_PATTERN.search(query):
-                return QueryType.COMPARISON
-        else:
-            # 中文对比题由 ComparisonDecomposer 在 pipeline 里检测，
-            # 路由器不重复判断（避免两套逻辑不一致）
-            pass
 
         # 2. 人名/职务题
         if self._is_name_query(query):
@@ -251,21 +220,14 @@ class QueryRouter:
 
     def _is_name_query(self, query: str) -> bool:
         """判断是否为人名/职务查询"""
-        patterns = _EN_NAME_PATTERNS if self.lang == "en" else _CN_NAME_PATTERNS
-        return any(p.search(query) for p in patterns)
+        return any(p.search(query) for p in _CN_NAME_PATTERNS)
 
     def _is_metric_query(self, query: str) -> bool:
         """判断是否为财务数字查询"""
-        if self.lang == "en":
-            return any(p.search(query) for p in _EN_METRIC_PATTERNS)
-        else:
-            # 关键词匹配
-            if any(kw in query for kw in _CN_METRIC_KEYWORDS):
-                return True
-            # 句式匹配（"是多少"）
-            return any(p.search(query) for p in _CN_METRIC_PATTERNS)
+        return any(kw in query for kw in _CN_METRIC_KEYWORDS) or any(
+            p.search(query) for p in _CN_METRIC_PATTERNS
+        )
 
     def _is_complex_query(self, query: str) -> bool:
         """判断是否为复杂推理题"""
-        patterns = _EN_COMPLEX_PATTERNS if self.lang == "en" else _CN_COMPLEX_PATTERNS
-        return any(p.search(query) for p in patterns)
+        return any(p.search(query) for p in _CN_COMPLEX_PATTERNS)

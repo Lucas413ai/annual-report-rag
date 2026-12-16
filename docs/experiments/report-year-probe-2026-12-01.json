@@ -1,0 +1,1429 @@
+{
+  "date": "2026-12-01",
+  "scope": "同一离线索引，问句指定同一发布年度但查询历史财务列。结果衡量父块候选页覆盖，未运行生成。",
+  "selection": "从现有题库中选出十份2025年度披露，按证券代码升序后相邻配对，均取营业收入类标注中的2024年历史列。威胜信息的源文件为2025年年度报告摘要。",
+  "audit": "对指定物理页核对年度列标签和来自年报原页的行标签及金额，金额单位为人民币元。",
+  "replay": "在相同离线配置及索引上调用 RAGPipeline(use_rewrite=False, top_k=8).search_simple(case['query'])。修复前对照仅复现旧问句年度解析。",
+  "embedding": "hashing-char-ngram-v1",
+  "reranker": "none",
+  "top_k_parent_blocks": 8,
+  "corpus_reports": 11,
+  "joint_evidence_complete": {
+    "before": 0,
+    "after": 5,
+    "count": 5
+  },
+  "required_pages_covered": {
+    "before": 3,
+    "after": 10,
+    "count": 10
+  },
+  "cases": [
+    {
+      "id": "000563-001309",
+      "query": "按陕国投Ａ和德明利的2025年报披露，比较两家公司2024年营业收入。",
+      "requested_report_year": "2025",
+      "metric_year": "2024",
+      "required_pages": [
+        {
+          "company": "陕国投Ａ",
+          "file": "陕国投Ａ：2025年年度报告.pdf",
+          "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+          "page_index": 7,
+          "label": "营业收入",
+          "period_value_cny": "2927639556.38"
+        },
+        {
+          "company": "德明利",
+          "file": "德明利：2025年年度报告.pdf",
+          "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+          "page_index": 14,
+          "label": "营业收入",
+          "period_value_cny": "4772546275.05"
+        }
+      ],
+      "absolute_difference_cny": "1844906718.67",
+      "before": {
+        "split": false,
+        "queries_used": [
+          "按陕国投Ａ和德明利的2025年报披露，比较两家公司2024年营业收入。"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": 1,
+        "out_of_scope_child_count": 3,
+        "candidate_blocks": [
+          {
+            "company": "陕国投Ａ",
+            "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "陕国投Ａ",
+            "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+            "page_indices": [
+              61
+            ]
+          },
+          {
+            "company": "陕国投Ａ",
+            "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+            "page_indices": [
+              59,
+              60
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              51
+            ]
+          },
+          {
+            "company": "狮头股份",
+            "sha1": "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            "page_indices": [
+              5
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": true,
+        "queries_used": [
+          "陕国投Ａ 2024 营业收入",
+          "德明利 2024 营业收入"
+        ],
+        "requested_report_hashes_applied": true,
+        "evidence_pages_found": 2,
+        "out_of_scope_child_count": 0,
+        "candidate_blocks": [
+          {
+            "company": "陕国投Ａ",
+            "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              14
+            ]
+          },
+          {
+            "company": "陕国投Ａ",
+            "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+            "page_indices": [
+              16
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "陕国投Ａ",
+            "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+            "page_indices": [
+              15
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              132
+            ]
+          },
+          {
+            "company": "陕国投Ａ",
+            "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+            "page_indices": [
+              17
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              33
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "002138-002270",
+      "query": "比较顺络电子与华明装备在2025年度报告中披露的2024年营业收入。",
+      "requested_report_year": "2025",
+      "metric_year": "2024",
+      "required_pages": [
+        {
+          "company": "顺络电子",
+          "file": "顺络电子：2025年年度报告.pdf",
+          "sha1": "1991faf7777c130f679d1524adeae6fb42824b9c",
+          "page_index": 8,
+          "label": "营业收入",
+          "period_value_cny": "5896910162.54"
+        },
+        {
+          "company": "华明装备",
+          "file": "华明装备：2025年年度报告.pdf",
+          "sha1": "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+          "page_index": 7,
+          "label": "营业收入",
+          "period_value_cny": "2322202947.07"
+        }
+      ],
+      "absolute_difference_cny": "3574707215.47",
+      "before": {
+        "split": false,
+        "queries_used": [
+          "比较顺络电子与华明装备在2025年度报告中披露的2024年营业收入。"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": 1,
+        "out_of_scope_child_count": 5,
+        "candidate_blocks": [
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "顺络电子",
+            "sha1": "1991faf7777c130f679d1524adeae6fb42824b9c",
+            "page_indices": [
+              8
+            ]
+          },
+          {
+            "company": "顺络电子",
+            "sha1": "1991faf7777c130f679d1524adeae6fb42824b9c",
+            "page_indices": [
+              23
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "华明装备",
+            "sha1": "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "华明装备",
+            "sha1": "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            "page_indices": [
+              84,
+              85
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": true,
+        "queries_used": [
+          "顺络电子 2024 营业收入",
+          "华明装备 2024 营业收入"
+        ],
+        "requested_report_hashes_applied": true,
+        "evidence_pages_found": 2,
+        "out_of_scope_child_count": 0,
+        "candidate_blocks": [
+          {
+            "company": "顺络电子",
+            "sha1": "1991faf7777c130f679d1524adeae6fb42824b9c",
+            "page_indices": [
+              8
+            ]
+          },
+          {
+            "company": "华明装备",
+            "sha1": "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "顺络电子",
+            "sha1": "1991faf7777c130f679d1524adeae6fb42824b9c",
+            "page_indices": [
+              22
+            ]
+          },
+          {
+            "company": "华明装备",
+            "sha1": "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            "page_indices": [
+              84,
+              85
+            ]
+          },
+          {
+            "company": "顺络电子",
+            "sha1": "1991faf7777c130f679d1524adeae6fb42824b9c",
+            "page_indices": [
+              229,
+              230
+            ]
+          },
+          {
+            "company": "华明装备",
+            "sha1": "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            "page_indices": [
+              19
+            ]
+          },
+          {
+            "company": "顺络电子",
+            "sha1": "1991faf7777c130f679d1524adeae6fb42824b9c",
+            "page_indices": [
+              80
+            ]
+          },
+          {
+            "company": "华明装备",
+            "sha1": "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+            "page_indices": [
+              18
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "002800-300803",
+      "query": "请对比天顺股份和指南针2025年年报中的2024年营业收入。",
+      "requested_report_year": "2025",
+      "metric_year": "2024",
+      "required_pages": [
+        {
+          "company": "天顺股份",
+          "file": "天顺股份：2025年年度报告.pdf",
+          "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+          "page_index": 7,
+          "label": "营业收入",
+          "period_value_cny": "1529712362.16"
+        },
+        {
+          "company": "指南针",
+          "file": "指南针：2025年年度报告.pdf",
+          "sha1": "c81f89e0e5b5761cd765987b03f4acde09621b35",
+          "page_index": 6,
+          "label": "营业总收入",
+          "period_value_cny": "1528741505.00"
+        }
+      ],
+      "absolute_difference_cny": "970857.16",
+      "before": {
+        "split": false,
+        "queries_used": [
+          "请对比天顺股份和指南针2025年年报中的2024年营业收入。"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": 1,
+        "out_of_scope_child_count": 3,
+        "candidate_blocks": [
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "陕国投Ａ",
+            "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              79
+            ]
+          },
+          {
+            "company": "指南针",
+            "sha1": "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            "page_indices": [
+              163
+            ]
+          },
+          {
+            "company": "指南针",
+            "sha1": "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            "page_indices": [
+              86
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": true,
+        "queries_used": [
+          "天顺股份 2024 营业收入",
+          "指南针 2024 营业收入"
+        ],
+        "requested_report_hashes_applied": true,
+        "evidence_pages_found": 2,
+        "out_of_scope_child_count": 0,
+        "candidate_blocks": [
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "指南针",
+            "sha1": "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            "page_indices": [
+              6
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "指南针",
+            "sha1": "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            "page_indices": [
+              80
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "指南针",
+            "sha1": "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            "page_indices": [
+              86
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              140,
+              141
+            ]
+          },
+          {
+            "company": "指南针",
+            "sha1": "c81f89e0e5b5761cd765987b03f4acde09621b35",
+            "page_indices": [
+              182,
+              183
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "600539-603005",
+      "query": "根据狮头股份和晶方科技的2025年的年度报告，比较两家2024年营业收入。",
+      "requested_report_year": "2025",
+      "metric_year": "2024",
+      "required_pages": [
+        {
+          "company": "狮头股份",
+          "file": "狮头股份：2025年年度报告.pdf",
+          "sha1": "c37ac91fe9daae758cdd1017bcd73934886e4754",
+          "page_index": 5,
+          "label": "营业收入",
+          "period_value_cny": "480074754.98"
+        },
+        {
+          "company": "晶方科技",
+          "file": "晶方科技：晶方科技2025年年度报告.pdf",
+          "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+          "page_index": 5,
+          "label": "营业收入",
+          "period_value_cny": "1129957381.01"
+        }
+      ],
+      "absolute_difference_cny": "649882626.03",
+      "before": {
+        "split": false,
+        "queries_used": [
+          "根据狮头股份和晶方科技的2025年的年度报告，比较两家2024年营业收入。"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": 0,
+        "out_of_scope_child_count": 3,
+        "candidate_blocks": [
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "狮头股份",
+            "sha1": "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            "page_indices": [
+              72,
+              73,
+              74
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              69,
+              70
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              79
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              20,
+              21
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": true,
+        "queries_used": [
+          "狮头股份 2024 营业收入",
+          "晶方科技 2024 营业收入"
+        ],
+        "requested_report_hashes_applied": true,
+        "evidence_pages_found": 2,
+        "out_of_scope_child_count": 0,
+        "candidate_blocks": [
+          {
+            "company": "狮头股份",
+            "sha1": "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            "page_indices": [
+              72,
+              73,
+              74
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              5,
+              6
+            ]
+          },
+          {
+            "company": "狮头股份",
+            "sha1": "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              69,
+              70
+            ]
+          },
+          {
+            "company": "狮头股份",
+            "sha1": "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            "page_indices": [
+              81
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              17
+            ]
+          },
+          {
+            "company": "狮头股份",
+            "sha1": "c37ac91fe9daae758cdd1017bcd73934886e4754",
+            "page_indices": [
+              5
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              200
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "603103-688100",
+      "query": "比较横店影视和威胜信息2025年报告中披露的2024年营业收入。",
+      "requested_report_year": "2025",
+      "metric_year": "2024",
+      "required_pages": [
+        {
+          "company": "横店影视",
+          "file": "横店影视：横店影视股份有限公司2025年年度报告.pdf",
+          "sha1": "fd8cc6527783472333847685218913ff45943368",
+          "page_index": 6,
+          "label": "营业收入",
+          "period_value_cny": "1971473969.19"
+        },
+        {
+          "company": "威胜信息",
+          "file": "威胜信息：2025年年度报告.pdf",
+          "sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+          "page_index": 13,
+          "label": "营业收入",
+          "period_value_cny": "2744771073.32"
+        }
+      ],
+      "absolute_difference_cny": "773297104.13",
+      "before": {
+        "split": false,
+        "queries_used": [
+          "比较横店影视和威胜信息2025年报告中披露的2024年营业收入。"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": 0,
+        "out_of_scope_child_count": 3,
+        "candidate_blocks": [
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              78
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              71
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              37
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              182
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": true,
+        "queries_used": [
+          "横店影视 2024 营业收入",
+          "威胜信息 2024 营业收入"
+        ],
+        "requested_report_hashes_applied": true,
+        "evidence_pages_found": 2,
+        "out_of_scope_child_count": 0,
+        "candidate_blocks": [
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              6
+            ]
+          },
+          {
+            "company": "威胜信息",
+            "sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            "page_indices": [
+              13,
+              14
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "威胜信息",
+            "sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            "page_indices": [
+              0,
+              1
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              84
+            ]
+          },
+          {
+            "company": "威胜信息",
+            "sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            "page_indices": [
+              3
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          },
+          {
+            "company": "威胜信息",
+            "sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+            "page_indices": [
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-2025-report",
+      "requested_report_year": "2025",
+      "metric_year": "2024",
+      "query": "比较龙大美食和横店影视的2025年报中披露的2024年营业收入。",
+      "missing_company": "龙大美食",
+      "out_of_scope_sha1": "62e703b134e6aee031c49b4eccce90174a00b648",
+      "before": {
+        "split": false,
+        "queries_used": [
+          "比较龙大美食和横店影视的2025年报中披露的2024年营业收入。"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": null,
+        "out_of_scope_child_count": 12,
+        "candidate_blocks": [
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "龙大美食",
+            "sha1": "62e703b134e6aee031c49b4eccce90174a00b648",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "龙大美食",
+            "sha1": "62e703b134e6aee031c49b4eccce90174a00b648",
+            "page_indices": [
+              39,
+              40
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              4,
+              5
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": true,
+        "queries_used": [
+          "龙大美食 2024 营业收入",
+          "横店影视 2024 营业收入"
+        ],
+        "requested_report_hashes_applied": true,
+        "evidence_pages_found": null,
+        "out_of_scope_child_count": 0,
+        "candidate_blocks": [
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              6
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              84
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              164,
+              165
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              26
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              163
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              209,
+              210
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "same-year-short-form",
+      "requested_report_year": "2025",
+      "metric_year": "2025",
+      "query": "比较晶方科技和横店影视2025年报的营业收入。",
+      "before": {
+        "split": true,
+        "queries_used": [
+          "晶方科技 2025 营业收入",
+          "横店影视 2025 营业收入"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": null,
+        "out_of_scope_child_count": 0,
+        "candidate_blocks": [
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              5,
+              6
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              6
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              69,
+              70
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              17
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              200
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              84
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": true,
+        "queries_used": [
+          "晶方科技 2025 营业收入",
+          "横店影视 2025 营业收入"
+        ],
+        "requested_report_hashes_applied": true,
+        "evidence_pages_found": null,
+        "out_of_scope_child_count": 0,
+        "candidate_blocks": [
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              5,
+              6
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              6
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              69,
+              70
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              17
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              200
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              84
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "metric-only",
+      "requested_report_year": "",
+      "metric_year": "2024",
+      "query": "比较晶方科技和横店影视2024年营业收入。",
+      "before": {
+        "split": true,
+        "queries_used": [
+          "晶方科技 2024 营业收入",
+          "横店影视 2024 营业收入"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": null,
+        "out_of_scope_child_count": null,
+        "candidate_blocks": [
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              5,
+              6
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              6
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              69,
+              70
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              17
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              84
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              200
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": true,
+        "queries_used": [
+          "晶方科技 2024 营业收入",
+          "横店影视 2024 营业收入"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": null,
+        "out_of_scope_child_count": null,
+        "candidate_blocks": [
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              5,
+              6
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              6
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              69,
+              70
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              17
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              84
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              200
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "multiple-report-years",
+      "requested_report_year": "",
+      "metric_year": "",
+      "query": "比较晶方科技和横店影视2024、2025年报中的营业收入。",
+      "before": {
+        "split": false,
+        "queries_used": [
+          "比较晶方科技和横店影视2024、2025年报中的营业收入。"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": null,
+        "out_of_scope_child_count": null,
+        "candidate_blocks": [
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              69,
+              70
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              84
+            ]
+          }
+        ]
+      },
+      "after": {
+        "split": false,
+        "queries_used": [
+          "比较晶方科技和横店影视2024、2025年报中的营业收入。"
+        ],
+        "requested_report_hashes_applied": false,
+        "evidence_pages_found": null,
+        "out_of_scope_child_count": null,
+        "candidate_blocks": [
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              7
+            ]
+          },
+          {
+            "company": "晶方科技",
+            "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+            "page_indices": [
+              69,
+              70
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              13
+            ]
+          },
+          {
+            "company": "德明利",
+            "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+            "page_indices": [
+              32
+            ]
+          },
+          {
+            "company": "天顺股份",
+            "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+            "page_indices": [
+              77
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              18
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              76,
+              77
+            ]
+          },
+          {
+            "company": "横店影视",
+            "sha1": "fd8cc6527783472333847685218913ff45943368",
+            "page_indices": [
+              84
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

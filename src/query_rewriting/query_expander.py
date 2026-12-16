@@ -34,16 +34,15 @@ class QueryExpander:
         """初始化 DeepSeek 客户端
 
         参数:
-            lang: 语言，"zh"=中文 Prompt，"en"=英文 Prompt。
-                  必须与知识库语言一致——扩展出的关键词要能命中 BM25 索引中的原文，
-                  英文索引里是英文词汇，用中文关键词扩展无法被 BM25 匹配。
+            lang: 中文年报检索参数，支持 "zh"
         """
+        if lang != "zh":
+            raise ValueError("中文年报查询改写仅支持 lang='zh'。")
         self.client = OpenAI(
             api_key=DEEPSEEK_API_KEY,
             base_url=DEEPSEEK_BASE_URL,
         )
         self.model = DEEPSEEK_MODEL
-        self.lang = lang
 
     def expand(self, query: str) -> str:
         """
@@ -55,20 +54,7 @@ class QueryExpander:
         返回:
             扩展后的查询文本（原始问题 + 补充的关键词）
         """
-        if self.lang == "en":
-            prompt = f"""Extract the key terms from the following question, and add synonyms or related expressions that are likely to appear in an annual report.
-
-Requirements:
-1. Extract 3-5 core keywords
-2. For each keyword, add 1-2 synonymous expressions used in annual reports
-3. Output format: output keywords directly, separated by spaces, no explanation
-4. Write all keywords in English
-
-Question: {query}
-
-Keywords:"""
-        else:
-            prompt = f"""请从以下问题中提取关键术语，并补充在企业年报中可能出现的同义词或相关表述。
+        prompt = f"""请从以下问题中提取关键术语，并补充在企业年报中可能出现的同义词或相关表述。
 
 要求：
 1. 提取 3-5 个核心关键词

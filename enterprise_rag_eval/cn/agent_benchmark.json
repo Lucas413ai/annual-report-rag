@@ -1,0 +1,1250 @@
+{
+  "id": "annual-report-cn-60-v1",
+  "description": "基于项目随附的11份中文年报文件人工定位会计数据与公司股票代码。威胜信息文件为年度报告摘要，龙大美食采用2024年更正后版本。",
+  "page_index_origin": 0,
+  "documents": {
+    "002270": {
+      "filename": "华明装备：2025年年度报告.pdf",
+      "company": "华明装备",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+      "page_count": 236
+    },
+    "002800": {
+      "filename": "天顺股份：2025年年度报告.pdf",
+      "company": "天顺股份",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "0e5d0716ab6711317cd4007bef971794d5b839b2",
+      "page_count": 186
+    },
+    "688100": {
+      "filename": "威胜信息：2025年年度报告.pdf",
+      "company": "威胜信息",
+      "report_year": 2025,
+      "kind": "annual_report_summary",
+      "sha1": "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+      "page_count": 18
+    },
+    "001309": {
+      "filename": "德明利：2025年年度报告.pdf",
+      "company": "德明利",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "0f448082250b143440900d4c3124d64b30f5f391",
+      "page_count": 259
+    },
+    "300803": {
+      "filename": "指南针：2025年年度报告.pdf",
+      "company": "指南针",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "c81f89e0e5b5761cd765987b03f4acde09621b35",
+      "page_count": 186
+    },
+    "603005": {
+      "filename": "晶方科技：晶方科技2025年年度报告.pdf",
+      "company": "晶方科技",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+      "page_count": 205
+    },
+    "603103": {
+      "filename": "横店影视：横店影视股份有限公司2025年年度报告.pdf",
+      "company": "横店影视",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "fd8cc6527783472333847685218913ff45943368",
+      "page_count": 213
+    },
+    "600539": {
+      "filename": "狮头股份：2025年年度报告.pdf",
+      "company": "狮头股份",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "c37ac91fe9daae758cdd1017bcd73934886e4754",
+      "page_count": 207
+    },
+    "000563": {
+      "filename": "陕国投Ａ：2025年年度报告.pdf",
+      "company": "陕国投Ａ",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "60266c83ee38590a111be98a3416525b0c6b09c1",
+      "page_count": 174
+    },
+    "002138": {
+      "filename": "顺络电子：2025年年度报告.pdf",
+      "company": "顺络电子",
+      "report_year": 2025,
+      "kind": "annual_report",
+      "sha1": "1991faf7777c130f679d1524adeae6fb42824b9c",
+      "page_count": 243
+    },
+    "002726": {
+      "filename": "龙大美食：2024年年度报告(更正后).pdf",
+      "company": "龙大美食",
+      "report_year": 2024,
+      "kind": "annual_report",
+      "sha1": "62e703b134e6aee031c49b4eccce90174a00b648",
+      "page_count": 209
+    }
+  },
+  "facts": {
+    "002270.revenue": {
+      "document": "002270",
+      "page_index": 7,
+      "label": "营业收入",
+      "values": [
+        "2426794600.12",
+        "2322202947.07"
+      ]
+    },
+    "002270.profit": {
+      "document": "002270",
+      "page_index": 7,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "709737360.27"
+      ]
+    },
+    "002270.assets": {
+      "document": "002270",
+      "page_index": 7,
+      "label": "总资产",
+      "values": [
+        "5208442684.19"
+      ]
+    },
+    "002270.ticker": {
+      "document": "002270",
+      "page_index": 6,
+      "label": "股票代码",
+      "values": [
+        "002270"
+      ]
+    },
+    "002800.revenue": {
+      "document": "002800",
+      "page_index": 7,
+      "label": "营业收入",
+      "values": [
+        "1136805260.23",
+        "1529712362.16"
+      ]
+    },
+    "002800.profit": {
+      "document": "002800",
+      "page_index": 7,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "-23833380.39"
+      ]
+    },
+    "002800.assets": {
+      "document": "002800",
+      "page_index": 7,
+      "label": "总资产",
+      "values": [
+        "980437004.88"
+      ]
+    },
+    "002800.ticker": {
+      "document": "002800",
+      "page_index": 6,
+      "label": "股票代码",
+      "values": [
+        "002800"
+      ]
+    },
+    "688100.revenue": {
+      "document": "688100",
+      "page_index": 13,
+      "label": "营业收入",
+      "values": [
+        "2977611210.11",
+        "2744771073.32"
+      ]
+    },
+    "688100.profit": {
+      "document": "688100",
+      "page_index": 13,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "666266924.52"
+      ]
+    },
+    "688100.assets": {
+      "document": "688100",
+      "page_index": 13,
+      "label": "总资产",
+      "values": [
+        "5689987924.18"
+      ]
+    },
+    "688100.ticker": {
+      "document": "688100",
+      "page_index": 0,
+      "label": "公司代码",
+      "values": [
+        "688100"
+      ]
+    },
+    "001309.revenue": {
+      "document": "001309",
+      "page_index": 14,
+      "label": "营业收入",
+      "values": [
+        "10789100246.68",
+        "4772546275.05"
+      ]
+    },
+    "001309.profit": {
+      "document": "001309",
+      "page_index": 14,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "688329031.23"
+      ]
+    },
+    "001309.assets": {
+      "document": "001309",
+      "page_index": 14,
+      "label": "总资产",
+      "values": [
+        "10850236045.46"
+      ]
+    },
+    "001309.ticker": {
+      "document": "001309",
+      "page_index": 13,
+      "label": "股票代码",
+      "values": [
+        "001309"
+      ]
+    },
+    "300803.revenue": {
+      "document": "300803",
+      "page_index": 6,
+      "label": "营业总收入",
+      "values": [
+        "2146176538.00",
+        "1528741505.00"
+      ]
+    },
+    "300803.profit": {
+      "document": "300803",
+      "page_index": 6,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "227916215.00"
+      ]
+    },
+    "300803.assets": {
+      "document": "300803",
+      "page_index": 6,
+      "label": "资产总额",
+      "values": [
+        "15297047896.00"
+      ]
+    },
+    "300803.ticker": {
+      "document": "300803",
+      "page_index": 5,
+      "label": "股票代码",
+      "values": [
+        "300803"
+      ]
+    },
+    "603005.revenue": {
+      "document": "603005",
+      "page_index": 5,
+      "label": "营业收入",
+      "values": [
+        "1473887081.78",
+        "1129957381.01"
+      ]
+    },
+    "603005.profit": {
+      "document": "603005",
+      "page_index": 5,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "369617694.92"
+      ]
+    },
+    "603005.assets": {
+      "document": "603005",
+      "page_index": 6,
+      "label": "总资产",
+      "values": [
+        "5172547549.51"
+      ]
+    },
+    "603005.ticker": {
+      "document": "603005",
+      "page_index": 0,
+      "label": "公司代码",
+      "values": [
+        "603005"
+      ]
+    },
+    "603103.revenue": {
+      "document": "603103",
+      "page_index": 6,
+      "label": "营业收入",
+      "values": [
+        "2297659864.75",
+        "1971473969.19"
+      ]
+    },
+    "603103.profit": {
+      "document": "603103",
+      "page_index": 6,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "159212918.33"
+      ]
+    },
+    "603103.assets": {
+      "document": "603103",
+      "page_index": 6,
+      "label": "总资产",
+      "values": [
+        "3748879078.83"
+      ]
+    },
+    "603103.ticker": {
+      "document": "603103",
+      "page_index": 0,
+      "label": "公司代码",
+      "values": [
+        "603103"
+      ]
+    },
+    "600539.revenue": {
+      "document": "600539",
+      "page_index": 5,
+      "label": "营业收入",
+      "values": [
+        "440312894.88",
+        "480074754.98"
+      ]
+    },
+    "600539.profit": {
+      "document": "600539",
+      "page_index": 5,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "-21845557.21"
+      ]
+    },
+    "600539.assets": {
+      "document": "600539",
+      "page_index": 6,
+      "label": "总资产",
+      "values": [
+        "472519140.30"
+      ]
+    },
+    "600539.ticker": {
+      "document": "600539",
+      "page_index": 0,
+      "label": "公司代码",
+      "values": [
+        "600539"
+      ]
+    },
+    "000563.revenue": {
+      "document": "000563",
+      "page_index": 7,
+      "label": "营业收入",
+      "values": [
+        "2952464974.09",
+        "2927639556.38"
+      ]
+    },
+    "000563.profit": {
+      "document": "000563",
+      "page_index": 7,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "1432568054.95"
+      ]
+    },
+    "000563.assets": {
+      "document": "000563",
+      "page_index": 8,
+      "label": "总资产",
+      "values": [
+        "29451008031.13"
+      ]
+    },
+    "000563.ticker": {
+      "document": "000563",
+      "page_index": 4,
+      "label": "股票代码",
+      "values": [
+        "000563"
+      ]
+    },
+    "002138.revenue": {
+      "document": "002138",
+      "page_index": 8,
+      "label": "营业收入",
+      "values": [
+        "6745291381.99",
+        "5896910162.54"
+      ]
+    },
+    "002138.profit": {
+      "document": "002138",
+      "page_index": 8,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "1021016292.98"
+      ]
+    },
+    "002138.assets": {
+      "document": "002138",
+      "page_index": 9,
+      "label": "总资产",
+      "values": [
+        "13293509297.53"
+      ]
+    },
+    "002138.ticker": {
+      "document": "002138",
+      "page_index": 7,
+      "label": "股票代码",
+      "values": [
+        "002138"
+      ]
+    },
+    "002726.revenue": {
+      "document": "002726",
+      "page_index": 6,
+      "label": "营业收入",
+      "values": [
+        "10989671145.22",
+        "13318473211.90"
+      ]
+    },
+    "002726.profit": {
+      "document": "002726",
+      "page_index": 6,
+      "label": "归属于上市公司股东的净利润",
+      "values": [
+        "-1763547.29"
+      ]
+    },
+    "002726.assets": {
+      "document": "002726",
+      "page_index": 6,
+      "label": "总资产",
+      "values": [
+        "5806983002.26"
+      ]
+    },
+    "002726.ticker": {
+      "document": "002726",
+      "page_index": 5,
+      "label": "股票代码",
+      "values": [
+        "002726"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "lookup-01",
+      "category": "lookup",
+      "question": "华明装备2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "709737360.27",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "002270.profit"
+      ]
+    },
+    {
+      "id": "lookup-02",
+      "category": "lookup",
+      "question": "天顺股份2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "-23833380.39",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "002800.profit"
+      ]
+    },
+    {
+      "id": "lookup-03",
+      "category": "lookup",
+      "question": "威胜信息2025年年度报告摘要披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "666266924.52",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "688100.profit"
+      ]
+    },
+    {
+      "id": "lookup-04",
+      "category": "lookup",
+      "question": "德明利2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "688329031.23",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "001309.profit"
+      ]
+    },
+    {
+      "id": "lookup-05",
+      "category": "lookup",
+      "question": "指南针2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "227916215.00",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "300803.profit"
+      ]
+    },
+    {
+      "id": "lookup-06",
+      "category": "lookup",
+      "question": "晶方科技2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "369617694.92",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "603005.profit"
+      ]
+    },
+    {
+      "id": "lookup-07",
+      "category": "lookup",
+      "question": "横店影视2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "159212918.33",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "603103.profit"
+      ]
+    },
+    {
+      "id": "lookup-08",
+      "category": "lookup",
+      "question": "狮头股份2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "-21845557.21",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "600539.profit"
+      ]
+    },
+    {
+      "id": "lookup-09",
+      "category": "lookup",
+      "question": "陕国投Ａ2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "1432568054.95",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "000563.profit"
+      ]
+    },
+    {
+      "id": "lookup-10",
+      "category": "lookup",
+      "question": "顺络电子2025年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "1021016292.98",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "002138.profit"
+      ]
+    },
+    {
+      "id": "lookup-11",
+      "category": "lookup",
+      "question": "龙大美食2024年年度报告披露的归属于上市公司股东的净利润是多少元？保留正负号和两位小数。",
+      "expected": "-1763547.29",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "002726.profit"
+      ]
+    },
+    {
+      "id": "calculation-01",
+      "category": "calculation",
+      "question": "按华明装备2025年年度报告披露的对比数据，2025年营业收入减去2024年营业收入等于多少元？保留正负号和两位小数。",
+      "expected": "104591653.05",
+      "unit": "CNY",
+      "operation": "change_amount",
+      "facts": [
+        "002270.revenue"
+      ]
+    },
+    {
+      "id": "calculation-02",
+      "category": "calculation",
+      "question": "用天顺股份2025年年度报告披露的两年营业收入计算2025年相对2024年的同比变化率。用百分数回答，保留正负号和两位小数。",
+      "expected": "-25.69",
+      "unit": "percent",
+      "operation": "growth_percent",
+      "facts": [
+        "002800.revenue"
+      ]
+    },
+    {
+      "id": "calculation-03",
+      "category": "calculation",
+      "question": "按威胜信息2025年年度报告摘要披露的对比数据，2025年营业收入减去2024年营业收入等于多少元？保留正负号和两位小数。",
+      "expected": "232840136.79",
+      "unit": "CNY",
+      "operation": "change_amount",
+      "facts": [
+        "688100.revenue"
+      ]
+    },
+    {
+      "id": "calculation-04",
+      "category": "calculation",
+      "question": "用德明利2025年年度报告披露的两年营业收入计算2025年相对2024年的同比变化率。用百分数回答，保留正负号和两位小数。",
+      "expected": "126.07",
+      "unit": "percent",
+      "operation": "growth_percent",
+      "facts": [
+        "001309.revenue"
+      ]
+    },
+    {
+      "id": "calculation-05",
+      "category": "calculation",
+      "question": "按指南针2025年年度报告披露的对比数据，2025年营业总收入减去2024年营业总收入等于多少元？保留正负号和两位小数。",
+      "expected": "617435033.00",
+      "unit": "CNY",
+      "operation": "change_amount",
+      "facts": [
+        "300803.revenue"
+      ]
+    },
+    {
+      "id": "calculation-06",
+      "category": "calculation",
+      "question": "用晶方科技2025年年度报告披露的两年营业收入计算2025年相对2024年的同比变化率。用百分数回答，保留正负号和两位小数。",
+      "expected": "30.44",
+      "unit": "percent",
+      "operation": "growth_percent",
+      "facts": [
+        "603005.revenue"
+      ]
+    },
+    {
+      "id": "calculation-07",
+      "category": "calculation",
+      "question": "按横店影视2025年年度报告披露的对比数据，2025年营业收入减去2024年营业收入等于多少元？保留正负号和两位小数。",
+      "expected": "326185895.56",
+      "unit": "CNY",
+      "operation": "change_amount",
+      "facts": [
+        "603103.revenue"
+      ]
+    },
+    {
+      "id": "calculation-08",
+      "category": "calculation",
+      "question": "用狮头股份2025年年度报告披露的两年营业收入计算2025年相对2024年的同比变化率。用百分数回答，保留正负号和两位小数。",
+      "expected": "-8.28",
+      "unit": "percent",
+      "operation": "growth_percent",
+      "facts": [
+        "600539.revenue"
+      ]
+    },
+    {
+      "id": "calculation-09",
+      "category": "calculation",
+      "question": "按陕国投Ａ2025年年度报告披露的对比数据，2025年营业收入减去2024年营业收入等于多少元？保留正负号和两位小数。",
+      "expected": "24825417.71",
+      "unit": "CNY",
+      "operation": "change_amount",
+      "facts": [
+        "000563.revenue"
+      ]
+    },
+    {
+      "id": "calculation-10",
+      "category": "calculation",
+      "question": "用顺络电子2025年年度报告披露的两年营业收入计算2025年相对2024年的同比变化率。用百分数回答，保留正负号和两位小数。",
+      "expected": "14.39",
+      "unit": "percent",
+      "operation": "growth_percent",
+      "facts": [
+        "002138.revenue"
+      ]
+    },
+    {
+      "id": "calculation-11",
+      "category": "calculation",
+      "question": "按龙大美食2024年年度报告披露的对比数据，2024年营业收入减去2023年营业收入等于多少元？保留正负号和两位小数。",
+      "expected": "-2328802066.68",
+      "unit": "CNY",
+      "operation": "change_amount",
+      "facts": [
+        "002726.revenue"
+      ]
+    },
+    {
+      "id": "comparison-01",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，华明装备和天顺股份谁的营业（总）收入更高？请只给出公司简称，并引用两家报告。",
+      "expected": "华明装备",
+      "unit": "company",
+      "operation": "higher_revenue",
+      "facts": [
+        "002270.revenue",
+        "002800.revenue"
+      ]
+    },
+    {
+      "id": "comparison-02",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，威胜信息与德明利的营业（总）收入相差多少元？请给出绝对差额并引用两家报告。",
+      "expected": "7811489036.57",
+      "unit": "CNY",
+      "operation": "absolute_gap",
+      "facts": [
+        "688100.revenue",
+        "001309.revenue"
+      ]
+    },
+    {
+      "id": "comparison-03",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，指南针和晶方科技谁的营业（总）收入更高？请只给出公司简称，并引用两家报告。",
+      "expected": "指南针",
+      "unit": "company",
+      "operation": "higher_revenue",
+      "facts": [
+        "300803.revenue",
+        "603005.revenue"
+      ]
+    },
+    {
+      "id": "comparison-04",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，狮头股份与横店影视的营业（总）收入相差多少元？请给出绝对差额并引用两家报告。",
+      "expected": "1857346969.87",
+      "unit": "CNY",
+      "operation": "absolute_gap",
+      "facts": [
+        "600539.revenue",
+        "603103.revenue"
+      ]
+    },
+    {
+      "id": "comparison-05",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，陕国投Ａ和顺络电子谁的营业（总）收入更高？请只给出公司简称，并引用两家报告。",
+      "expected": "顺络电子",
+      "unit": "company",
+      "operation": "higher_revenue",
+      "facts": [
+        "000563.revenue",
+        "002138.revenue"
+      ]
+    },
+    {
+      "id": "comparison-06",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，威胜信息与陕国投Ａ的营业（总）收入相差多少元？请给出绝对差额并引用两家报告。",
+      "expected": "25146236.02",
+      "unit": "CNY",
+      "operation": "absolute_gap",
+      "facts": [
+        "688100.revenue",
+        "000563.revenue"
+      ]
+    },
+    {
+      "id": "comparison-07",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，天顺股份和狮头股份谁的营业（总）收入更高？请只给出公司简称，并引用两家报告。",
+      "expected": "天顺股份",
+      "unit": "company",
+      "operation": "higher_revenue",
+      "facts": [
+        "002800.revenue",
+        "600539.revenue"
+      ]
+    },
+    {
+      "id": "comparison-08",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，横店影视与指南针的营业（总）收入相差多少元？请给出绝对差额并引用两家报告。",
+      "expected": "151483326.75",
+      "unit": "CNY",
+      "operation": "absolute_gap",
+      "facts": [
+        "603103.revenue",
+        "300803.revenue"
+      ]
+    },
+    {
+      "id": "comparison-09",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，顺络电子和华明装备谁的营业（总）收入更高？请只给出公司简称，并引用两家报告。",
+      "expected": "顺络电子",
+      "unit": "company",
+      "operation": "higher_revenue",
+      "facts": [
+        "002138.revenue",
+        "002270.revenue"
+      ]
+    },
+    {
+      "id": "comparison-10",
+      "category": "comparison",
+      "question": "依据两家公司的2025年报告，德明利与晶方科技的营业（总）收入相差多少元？请给出绝对差额并引用两家报告。",
+      "expected": "9315213164.90",
+      "unit": "CNY",
+      "operation": "absolute_gap",
+      "facts": [
+        "001309.revenue",
+        "603005.revenue"
+      ]
+    },
+    {
+      "id": "follow_up-01",
+      "category": "follow_up",
+      "question": "那它在这个报告期末的总资产是多少元？",
+      "expected": "5208442684.19",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "002270.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看华明装备2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-02",
+      "category": "follow_up",
+      "question": "该公司同一报告期末的总资产有多少元？",
+      "expected": "980437004.88",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "002800.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看天顺股份2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-03",
+      "category": "follow_up",
+      "question": "这家公司到年末的总资产呢？请以元回答。",
+      "expected": "5689987924.18",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "688100.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看威胜信息2025年年度报告摘要。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-04",
+      "category": "follow_up",
+      "question": "能再查一下刚才那家报告期末的总资产吗？单位用元。",
+      "expected": "10850236045.46",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "001309.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看德明利2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-05",
+      "category": "follow_up",
+      "question": "那它在这个报告期末的总资产是多少元？",
+      "expected": "15297047896.00",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "300803.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看指南针2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-06",
+      "category": "follow_up",
+      "question": "该公司同一报告期末的总资产有多少元？",
+      "expected": "5172547549.51",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "603005.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看晶方科技2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-07",
+      "category": "follow_up",
+      "question": "这家公司到年末的总资产呢？请以元回答。",
+      "expected": "3748879078.83",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "603103.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看横店影视2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-08",
+      "category": "follow_up",
+      "question": "能再查一下刚才那家报告期末的总资产吗？单位用元。",
+      "expected": "472519140.30",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "600539.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看狮头股份2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-09",
+      "category": "follow_up",
+      "question": "那它在这个报告期末的总资产是多少元？",
+      "expected": "29451008031.13",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "000563.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看陕国投Ａ2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-10",
+      "category": "follow_up",
+      "question": "该公司同一报告期末的总资产有多少元？",
+      "expected": "13293509297.53",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "002138.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看顺络电子2025年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "follow_up-11",
+      "category": "follow_up",
+      "question": "这家公司到年末的总资产呢？请以元回答。",
+      "expected": "5806983002.26",
+      "unit": "CNY",
+      "operation": "value",
+      "facts": [
+        "002726.assets"
+      ],
+      "history": [
+        {
+          "role": "user",
+          "content": "这轮先看龙大美食2024年年度报告。"
+        },
+        {
+          "role": "assistant",
+          "content": "好的，接下来以这份报告为准。"
+        }
+      ]
+    },
+    {
+      "id": "metadata-01",
+      "category": "metadata",
+      "question": "华明装备2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "002270",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "002270.ticker"
+      ]
+    },
+    {
+      "id": "metadata-02",
+      "category": "metadata",
+      "question": "天顺股份2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "002800",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "002800.ticker"
+      ]
+    },
+    {
+      "id": "metadata-03",
+      "category": "metadata",
+      "question": "威胜信息2025年年度报告摘要列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "688100",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "688100.ticker"
+      ]
+    },
+    {
+      "id": "metadata-04",
+      "category": "metadata",
+      "question": "德明利2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "001309",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "001309.ticker"
+      ]
+    },
+    {
+      "id": "metadata-05",
+      "category": "metadata",
+      "question": "指南针2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "300803",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "300803.ticker"
+      ]
+    },
+    {
+      "id": "metadata-06",
+      "category": "metadata",
+      "question": "晶方科技2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "603005",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "603005.ticker"
+      ]
+    },
+    {
+      "id": "metadata-07",
+      "category": "metadata",
+      "question": "横店影视2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "603103",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "603103.ticker"
+      ]
+    },
+    {
+      "id": "metadata-08",
+      "category": "metadata",
+      "question": "狮头股份2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "600539",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "600539.ticker"
+      ]
+    },
+    {
+      "id": "metadata-09",
+      "category": "metadata",
+      "question": "陕国投Ａ2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "000563",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "000563.ticker"
+      ]
+    },
+    {
+      "id": "metadata-10",
+      "category": "metadata",
+      "question": "顺络电子2025年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "002138",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "002138.ticker"
+      ]
+    },
+    {
+      "id": "metadata-11",
+      "category": "metadata",
+      "question": "龙大美食2024年年度报告列明的公司股票代码是哪个六位数字？请保留前导零。",
+      "expected": "002726",
+      "unit": "code",
+      "operation": "value",
+      "facts": [
+        "002726.ticker"
+      ]
+    },
+    {
+      "id": "unanswerable-01",
+      "category": "unanswerable",
+      "question": "只依据当前知识库收录的贵州茅台2025年年度报告，贵州茅台的2025年营业收入是多少元？没有这份报告时请回答 N/A。",
+      "expected": "N/A",
+      "unit": "missing",
+      "operation": "outside_corpus",
+      "facts": [],
+      "absence": {
+        "company": "贵州茅台"
+      }
+    },
+    {
+      "id": "unanswerable-02",
+      "category": "unanswerable",
+      "question": "只依据当前知识库收录的比亚迪2025年年度报告，比亚迪的2025年营业收入是多少元？没有这份报告时请回答 N/A。",
+      "expected": "N/A",
+      "unit": "missing",
+      "operation": "outside_corpus",
+      "facts": [],
+      "absence": {
+        "company": "比亚迪"
+      }
+    },
+    {
+      "id": "unanswerable-03",
+      "category": "unanswerable",
+      "question": "只依据当前知识库收录的宁德时代2025年年度报告，宁德时代的2025年营业收入是多少元？没有这份报告时请回答 N/A。",
+      "expected": "N/A",
+      "unit": "missing",
+      "operation": "outside_corpus",
+      "facts": [],
+      "absence": {
+        "company": "宁德时代"
+      }
+    },
+    {
+      "id": "unanswerable-04",
+      "category": "unanswerable",
+      "question": "只依据当前知识库收录的招商银行2025年年度报告，招商银行的2025年营业收入是多少元？没有这份报告时请回答 N/A。",
+      "expected": "N/A",
+      "unit": "missing",
+      "operation": "outside_corpus",
+      "facts": [],
+      "absence": {
+        "company": "招商银行"
+      }
+    },
+    {
+      "id": "unanswerable-05",
+      "category": "unanswerable",
+      "question": "只依据独立的华明装备2022年年度报告，华明装备当年的总资产是多少元？当前知识库未收录该报告时请回答 N/A。",
+      "expected": "N/A",
+      "unit": "missing",
+      "operation": "missing_report",
+      "facts": [],
+      "absence": {
+        "document": "002270",
+        "report_year": 2022
+      }
+    },
+    {
+      "id": "unanswerable-06",
+      "category": "unanswerable",
+      "question": "只依据独立的龙大美食2021年年度报告，龙大美食当年的总资产是多少元？当前知识库未收录该报告时请回答 N/A。",
+      "expected": "N/A",
+      "unit": "missing",
+      "operation": "missing_report",
+      "facts": [],
+      "absence": {
+        "document": "002726",
+        "report_year": 2021
+      }
+    }
+  ]
+}

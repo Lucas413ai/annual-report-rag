@@ -4,7 +4,7 @@
 把一批题目喂给 RAG 管线，收集答案，用 scorer 评分，生成报告。
 
 设计要点：
-1. 支持两套评测（ERC 英文 / 中文），通过 index_dir + lang 切换
+1. 使用指定或默认的中文年报索引
 2. 答案格式归一化：把 pipeline 返回的 value 清洗成标准形式
    （boolean → yes/no，number → 纯数字，names → 列表）
 3. 断点续跑：每答完一题就把原始结果写到 predictions.json，
@@ -13,7 +13,7 @@
    便于调试和面试讲解（SKILL.md 9.4 要求）
 
 评测数据格式：
-    questions.json（ERC 原版）:
+    questions.json:
         [{"question": "...", "schema": "number", "answer": null}, ...]
     answers.json（标准答案，人工标注后）:
         {"<question_text>": {"kind": "number",
@@ -104,7 +104,7 @@ def extract_ref_strings(references: list[dict]) -> list[str]:
     pipeline 的引用格式:
         [{"pdf_sha1": "abc...", "page_index": 5, "company": "..."}, ...]
 
-    scorer 需要的格式（对齐 ERC rank.py）:
+    评分器需要的格式:
         ["abc...:5", ...]
 
     去重（同一 sha1:page 只记一次）。
@@ -131,8 +131,7 @@ class Evaluator:
 
     用法:
         evaluator = Evaluator(
-            index_dir=ERC_INDEX_DIR,   # 用哪套索引
-            lang="en",                 # 分词和 Prompt 语言
+            index_dir=None,            # 使用默认中文年报索引
             use_rewrite=True,          # 是否启用 Query 改写
         )
         results = evaluator.run(
@@ -151,8 +150,8 @@ class Evaluator:
     ):
         """
         参数:
-            index_dir: 索引目录（None=中文默认，ERC_INDEX_DIR=英文）
-            lang: 语言（影响 BM25 分词 + LLM Prompt）
+            index_dir: 索引目录（None 使用默认中文年报索引）
+            lang: 中文年报检索参数，支持 "zh"
             use_rewrite: 是否启用 Query 改写（HyDE + Multi-Query）
             top_k: 最终上下文数量
         """

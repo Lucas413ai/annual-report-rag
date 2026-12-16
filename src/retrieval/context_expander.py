@@ -36,9 +36,8 @@ class ContextExpander:
         """初始化：加载父块数据和子→父映射
 
         参数:
-            index_dir: 索引目录（默认 config.INDEX_DIR；ERC 英文评测传 ERC_INDEX_DIR）
+            index_dir: 中文年报索引目录（默认 config.INDEX_DIR）
         """
-        # 确定索引目录（默认中文，ERC 评测时传入英文目录）
         # 注意：外部可能传 str 或 Path，统一转成 Path 以支持 / 操作
         _index_dir = Path(index_dir) if index_dir else INDEX_DIR
 
@@ -53,6 +52,8 @@ class ContextExpander:
 
         # 转成字典 {parent_id: parent_data}，查找 O(1)
         self.parents = {p["parent_id"]: p for p in parents_list}
+        if len(self.parents) != len(parents_list):
+            raise ValueError(f"父块标识重复，请重建索引：{_index_dir}")
 
         # 加载子→父映射（其实子块元数据里已有 parent_id，这里做冗余备份）
         mapping_path = _index_dir / "child_to_parent.json"
@@ -94,20 +95,25 @@ class ContextExpander:
         parent_groups = {}  # parent_id → {parent_data, hit_children: []}
 
         for result in search_results:
-            pid = result["parent_id"]
+            child_id = result["child_id"]
+            pid = result.get("parent_id") or self.child_to_parent.get(child_id)
+            parent_data = self.parents.get(pid)
+            if parent_data is None:
+                continue
+            child_sha1 = result.get("file_sha1")
+            if result.get("company") and result["company"] != parent_data.get("company"):
+                continue
+            if child_sha1 and parent_data.get("file_sha1") != child_sha1:
+                # 元数据不一致时丢弃证据，避免将内容和页码归给其他年报。
+                continue
 
             if pid not in parent_groups:
-                # 查找父块数据
-                parent_data = self.parents.get(pid)
-                if parent_data is None:
-                    # 理论上不应该发生，但做防御性处理
-                    continue
                 parent_groups[pid] = {
                     "parent_id": pid,
                     "text": parent_data["text"],
                     "company": parent_data["company"],
                     "file_sha1": parent_data["file_sha1"],
-                    "page_nums": parent_data["page_nums"],
+                    "page_nums": list(parent_data["page_nums"]),
                     "hit_children": [],
                     "best_rrf_score": 0.0,
                 }
@@ -115,12 +121,12 @@ class ContextExpander:
             # 记录命中的子块信息
             # ★ page_nums：子块来自哪一页（用于精准引用：跨页父块只引数据实际所在页）
             parent_groups[pid]["hit_children"].append({
-                "child_id": result["child_id"],
+                "child_id": child_id,
                 "text": result["text"],
                 "rrf_score": result.get("rrf_score", 0),
                 "dense_score": result.get("dense_score"),
                 "sparse_score": result.get("sparse_score"),
-                "page_nums": result.get("page_nums", []),
+                "page_nums": list(result.get("page_nums") or []),
             })
 
             # 更新最高 RRF 分数

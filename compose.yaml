@@ -1,0 +1,40 @@
+x-local: &local
+  build: .
+  image: annual-report-rag:local
+  volumes:
+    - ./data/raw_pdfs:/reports:ro
+    - runtime:/work
+  init: true
+  logging:
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  demo:
+    <<: *local
+    stdin_open: true
+    tty: true
+    network_mode: none
+    command: ["sh", "-ec", "python run_finance.py && exec python -m app.local_chat"]
+
+  index:
+    <<: *local
+    profiles: ["build-index"]
+    network_mode: none
+    command: ["sh", "-ec", "python run_finance.py && python run_chunking.py && python run_indexing.py"]
+
+  bot:
+    <<: *local
+    profiles: ["feishu"]
+    environment:
+      FEISHU_APP_ID: ${FEISHU_APP_ID:-}
+      FEISHU_APP_SECRET: ${FEISHU_APP_SECRET:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-flash}
+      FEISHU_WORKERS: ${FEISHU_WORKERS:-4}
+      FEISHU_CARDS: ${FEISHU_CARDS:-1}
+      FEISHU_REPORT_BASE_URL: ${FEISHU_REPORT_BASE_URL:-}
+    command: ["python", "-m", "app.feishu_bot"]
+volumes:
+  runtime:

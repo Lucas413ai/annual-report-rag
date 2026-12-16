@@ -14,189 +14,64 @@ comparison.py（对比题专用检索/重排）共同调用，避免重复定义
 """
 
 import re
+from unicodedata import normalize
 
-# ──────────────────────────────────────────────
-# 停用词 & 同义词表
-# ──────────────────────────────────────────────
-
-# 停用词：这些词在指标短语中没有实际区分意义，提取关键词时过滤掉
-STOPWORDS = {"a", "an", "the", "of", "in", "for", "and", "or", "to", "by"}
-
-# 指标同义词表：把指标中的核心词扩展成同义变体，提高匹配召回率
-# 例：metric="total assets" → 关键词 ["total", "assets"] → 扩展为 ["total", "assets", "asset"]
-METRIC_SYNONYMS = {
-    "equity": ["equity", "capital", "net worth"],
-    "assets": ["assets", "asset"],
-    "revenue": ["revenue", "revenues", "sales", "income", "turnover"],
-    "income": ["income", "profit", "earnings"],
-    "research": ["research", "r&d", "development"],
-    "development": ["development", "r&d", "research"],
-    "expenses": ["expenses", "expense", "costs", "expenditure"],
-    # ★ 现金流相关（Q19 FCF 对比题修复）
-    # "free cash flow" 通常不直接出现在报表行标签里，
-    # 而是 Operating Cash Flow − CapEx，所以同义词要覆盖：
-    #   现金流量表标题（cash flow / cash flows）
-    #   经营活动现金流（operating activities / operating cash）
-    #   资本支出（capital expenditure / capex）
-    "cash": ["cash", "flow", "flows", "operating", "capex"],
-    "flow": ["flow", "flows", "cash", "operating"],
-    "free": ["free", "operating", "capex", "capital"],
-    "capital": ["capital", "capex", "expenditure", "cash"],
-    "expenditure": ["expenditure", "capex", "capital", "spending"],
-    "operating": ["operating", "operations", "cash"],
-}
-
-
-# ──────────────────────────────────────────────
-# 关键词提取
-# ──────────────────────────────────────────────
-
-def build_metric_keywords(metric: str) -> list[str]:
-    """从指标短语中提取关键词列表（去停用词 + 补充同义词 + 去重）。
-
-    例：
-        "total assets" → ["total", "assets", "asset"]
-        "research and development" → ["research", "development", "r&d"]
-
-    参数:
-        metric: 指标短语，如 "total assets"、"shareholders' equity"
-
-    返回:
-        去重后的关键词列表（全小写）
-    """
-    if not metric:
-        return []
-    kws = [
-        w.lower().strip("'s")
-        for w in metric.split()
-        if w.lower() not in STOPWORDS and len(w) > 1
-    ]
-    # 补充同义词
-    for kw in list(kws):
-        if kw in METRIC_SYNONYMS:
-            kws.extend(METRIC_SYNONYMS[kw])
-    return list(set(kws))
+# 只合并同一口径的中文指标，避免把扣非、归母和合并净利润混为一谈。
+_GROUPS = (
+    ("营业收入", "营业总收入", "营收", "营业(总)收入"),
+    ("归母净利润", "归属于上市公司股东的净利润", "归属于母公司股东的净利润"),
+    ("扣非归母净利润", "扣非净利润", "扣除非经常性损益后的归母净利润"),
+    ("总资产", "资产总计", "资产总额"),
+    ("经营现金流", "经营现金流净额", "经营活动产生的现金流量净额"),
+    ("研发费用", "研究与开发费用"),
+    ("基本每股收益", "每股基本收益"),
+)
 
 
 def build_metric_nospace(metric: str) -> str:
-    """把指标短语去掉所有非字母数字字符（用于粘连文本匹配）。
+    """统一全角符号，消除年报表格抽取产生的换行和空格。"""
+    return "".join(c for c in normalize("NFKC", metric or "").casefold() if c.isalnum())
 
-    年报表格经 PyMuPDF 提取后，空格常被吞掉：
-      "Total Assets" → "Totalassets"
-    所以匹配时把指标也去空格，再在去空格的文本中搜索。
 
-    例："total assets" → "totalassets"
-        "shareholders' equity" → "shareholdersequity"
-    """
-    if not metric:
-        return ""
-    return re.sub(r'[^a-z0-9]', '', metric.lower())
+METRIC_SYNONYMS = {build_metric_nospace(label): group for group in _GROUPS for label in group}
 
 
 def build_metric_core_words(metric: str) -> list[str]:
-    """提取指标中的核心实义词（长度>2，去停用词，去所有格）。
-
-    用于粘连文本的宽松匹配：只要所有核心词都出现在文本中就算命中。
-    比 build_metric_nospace 更宽松（允许中间夹杂其他字符）。
-    """
-    if not metric:
-        return []
-    return [
-        w.lower().strip("'s")
-        for w in metric.split()
-        if w.lower() not in STOPWORDS and len(w) > 2
-    ]
+    """切分并列指标，保留带有口径限定的完整名称。"""
+    if build_metric_nospace(metric) in METRIC_SYNONYMS:
+        return [build_metric_nospace(metric)]
+    parts = re.split(r"[,，、和与及;；]+", metric or "")
+    return [word for word in map(build_metric_nospace, parts) if len(word) >= 2]
 
 
-# ──────────────────────────────────────────────
-# 文本块匹配判断
-# ──────────────────────────────────────────────
+def build_metric_keywords(metric: str) -> list[str]:
+    """支持从简称到披露行、从披露行到简称的双向匹配。"""
+    return list(dict.fromkeys(build_metric_nospace(alias)
+                              for word in build_metric_core_words(metric)
+                              for alias in METRIC_SYNONYMS.get(word, (word,))))
+
 
 def metric_hits(block: dict, metric_kws: list[str]) -> int:
-    """计算文本块中指标关键词的命中数。
-
-    参数:
-        block: 包含 "text" 字段的文本块 dict
-        metric_kws: 关键词列表（已经过 build_metric_keywords 处理）
-
-    返回:
-        命中的关键词个数（0 表示完全不相关）
-    """
-    if not metric_kws:
-        return 0
-    text_lower = block.get("text", "").lower()
-    return sum(1 for kw in metric_kws if kw in text_lower)
+    text = build_metric_nospace(block.get("text", ""))
+    return sum(word in text for word in metric_kws)
 
 
 def matches_company(block: dict, company: str) -> bool:
-    """判断文本块（父块）是否属于指定公司。
-
-    先查 company 字段（元数据），再查文本内容（公司名可能出现在正文里）。
-    """
-    comp_lower = company.lower()
-    if comp_lower in block.get("company", "").lower():
-        return True
-    return comp_lower in block.get("text", "").lower()
+    """公司归属只使用元数据，文中提及别家公司不等于属于该公司。"""
+    name = normalize("NFKC", company or "").strip().casefold()
+    return bool(name and normalize("NFKC", block.get("company") or "").strip().casefold() == name)
 
 
 def child_matches_company(result: dict, company: str) -> bool:
-    """判断检索结果（子块）是否属于指定公司。
-
-    与 matches_company 类似，但额外支持"公司名首词匹配"：
-    有些子块的 company 字段为空，但文本中提到了公司名的核心词。
-    例：company="MITSUI O.S.K. LINES"，文本中出现 "mitsui" 也算匹配。
-    """
-    comp_lower = company.lower()
-    if comp_lower in result.get("company", "").lower():
-        return True
-    # 取公司名中长度>3 的词，用第一个做文本匹配
-    name_parts = [w for w in company.split() if len(w) > 3]
-    if name_parts:
-        key_word = name_parts[0].lower()
-        if key_word in result.get("text", "").lower():
-            return True
-    return False
+    return matches_company(result, company)
 
 
-def has_metric_data(block: dict, metric_nospace: str,
-                    metric_core_words: list[str]) -> bool:
-    """检查块是否包含指标的实际财务数据。
-
-    必须同时满足两个条件：
-    1. 包含指标关键词（去空格匹配处理粘连文本，如 "Totalassets"）
-    2. 包含财务数字（$1,234 / ¥1,234 / 1,234,567 / 123.4 等）
-
-    为什么需要条件2？
-    散文页经常提到 "total assets" 等词但没有具体数字。
-    只有真正的财务报表页才同时有指标词和数字。
-
-    参数:
-        block: 文本块 dict（必须有 "text" 字段）
-        metric_nospace: build_metric_nospace() 的输出
-        metric_core_words: build_metric_core_words() 的输出
-
-    返回:
-        True = 这个块确实包含该指标的财务数据
-    """
-    text = block.get("text", "")
-    text_nospace = re.sub(r'[^a-z0-9]', '', text.lower())
-
-    # 条件1：指标关键词匹配（去空格后搜索）
-    has_keyword = False
-    if metric_nospace and len(metric_nospace) >= 6:
-        if metric_nospace in text_nospace:
-            has_keyword = True
-    if not has_keyword and metric_core_words and len(metric_core_words) >= 2:
-        if all(w in text_nospace for w in metric_core_words):
-            has_keyword = True
-    if not has_keyword:
+def has_metric_data(block: dict, metric_nospace: str, metric_core_words: list[str]) -> bool:
+    """优先选用同时包含指标和财务数字的段落，排除只出现年份的介绍。"""
+    text = normalize("NFKC", block.get("text", ""))
+    compact = build_metric_nospace(text)
+    words = metric_core_words or ([metric_nospace] if metric_nospace else [])
+    if not words or not all(any(build_metric_nospace(alias) in compact
+                                for alias in METRIC_SYNONYMS.get(word, (word,))) for word in words):
         return False
-
-    # 条件2：必须包含财务数字
-    # 匹配：$1,234.5 / ¥1,234 / 1,234,567（千分位） / 123.4（小数）
-    has_numbers = bool(
-        re.search(r'[\$¥€£]\s*[\d,]+\.?\d*', text) or
-        re.search(r'\d{1,3}(?:,\d{3})+', text) or
-        re.search(r'\d+\.\d', text)
-    )
-    return has_numbers
+    return bool(re.search(r"¥\s*\d|\d{1,3}(?:,\d{3})+|\d+\.\d|\d\s*(?:%|[万亿]?元)", text))

@@ -10,6 +10,7 @@ Phase 3 运行脚本：语义切片 + Small-to-Big 父子块
     python run_chunking.py --threshold 0.45 # 调整语义阈值
 """
 
+import argparse
 import sys
 import json
 import time
@@ -18,7 +19,9 @@ from pathlib import Path
 # 把项目根目录加入 sys.path，这样可以直接 from src.xxx import ...
 sys.path.insert(0, str(Path(__file__).parent))
 
-from src.config import PROCESSED_DIR, CHUNKS_DIR, SEMANTIC_BREAK_THRESHOLD
+from src.config import DATA_DIR, PROCESSED_DIR, CHUNKS_DIR, SEMANTIC_BREAK_THRESHOLD
+from src.pdf_loader.admission import chinese_report_files, require_chinese_text
+from src.pdf_loader.loader import PARSE_CACHE_VERSION, PDFLoader
 from src.chunking.semantic_chunker import SemanticChunker
 from src.chunking.parent_child import ParentChildBuilder
 from src.utils.helpers import get_logger, truncate_text
@@ -43,6 +46,25 @@ def load_processed_json(json_path: Path) -> dict:
         return json.load(f)
 
 
+def cached_reports(directory: Path, processed: Path) -> dict[str, Path]:
+    """只读取当前中文报告同指纹、同解析版本的缓存，不遍历历史语料。"""
+    selected = {}
+    for digest, name in chinese_report_files(directory).items():
+        path = processed / f"{digest}.json"
+        try:
+            doc = load_processed_json(path)
+            if not isinstance(doc, dict) or doc.get("file_sha1") != digest or (
+                doc.get("parse_cache_version") != PARSE_CACHE_VERSION
+            ):
+                raise ValueError("报告指纹或解析版本不匹配")
+            require_chinese_text(page.get("text") or "" for page in doc.get("pages", []))
+        except (OSError, ValueError, TypeError, AttributeError) as error:
+            logger.warning("跳过无效缓存 %s：%s。请重新解析。", name, error)
+            continue
+        selected[digest] = path
+    return selected
+
+
 def process_one_company(
     chunker: SemanticChunker,
     builder: ParentChildBuilder,
@@ -54,7 +76,7 @@ def process_one_company(
 
     返回统计信息，失败返回 None。
     """
-    company = json_path.stem  # 文件名去掉 .json 就是公司名
+    company = json_path.stem
     logger.info(f"{'='*50}")
     logger.info(f"开始处理: {company}")
     logger.info(f"{'='*50}")
@@ -95,8 +117,10 @@ def process_one_company(
         child_chunks=child_chunks,
         parent_chunks=parent_chunks,
         company=company_name,
+        document_id=file_sha1 or None,
     )
 
+    stats["file_sha1"] = file_sha1
     stats["chunk_time_seconds"] = round(chunk_time, 1)
 
     # 打印摘要
@@ -117,31 +141,28 @@ def process_one_company(
 def main():
     """主入口：遍历所有 JSON 文件并执行切片"""
 
-    # 解析命令行参数
-    target_company = None
-    break_threshold = SEMANTIC_BREAK_THRESHOLD
+    parser = argparse.ArgumentParser(description="解析中文年报并构建父子文本块")
+    parser.add_argument("company", nargs="?", help="只处理该公司名或指定的文件 SHA-1")
+    parser.add_argument("--threshold", type=float, default=SEMANTIC_BREAK_THRESHOLD)
+    parser.add_argument("--force-parse", action="store_true", help="重新解析现有 PDF")
+    parser.add_argument("--cache-only", action="store_true", help="只使用已有解析 JSON")
+    args = parser.parse_args()
+    if not -1 <= args.threshold <= 1:
+        parser.error("语义阈值应在 -1 到 1 之间")
+    break_threshold = args.threshold
 
-    args = sys.argv[1:]
-    i = 0
-    while i < len(args):
-        if args[i] == "--threshold" and i + 1 < len(args):
-            break_threshold = float(args[i + 1])
-            i += 2
-        elif not args[i].startswith("--"):
-            target_company = args[i]
-            i += 1
-        else:
-            i += 1
-
-    # 找到所有待处理的 JSON 文件
-    json_files = sorted(PROCESSED_DIR.glob("*.json"))
-
-    if target_company:
-        json_files = [f for f in json_files if f.stem == target_company]
-        if not json_files:
-            logger.error(f"找不到公司 '{target_company}' 的 JSON 文件")
-            logger.info(f"可用的公司: {[f.stem for f in sorted(PROCESSED_DIR.glob('*.json'))]}")
-            sys.exit(1)
+    if args.cache_only:
+        parsed_by_document = cached_reports(DATA_DIR, PROCESSED_DIR)
+    else:
+        parsed_by_document = PDFLoader(DATA_DIR).process_and_save_all(force=args.force_parse)
+    json_files = sorted(parsed_by_document.values())
+    if args.company:
+        json_files = [
+            path for path in json_files
+            if path.stem == args.company or load_processed_json(path).get("company") == args.company
+        ]
+    if not json_files:
+        parser.error(f"未找到待切片的年报：{args.company or PROCESSED_DIR}")
 
     logger.info(f"待处理: {len(json_files)} 份年报")
     logger.info(f"语义阈值: {break_threshold}")
@@ -188,6 +209,10 @@ def main():
         "total_time_seconds": round(total_time, 1),
         "per_company": all_stats,
     }
+    if len(all_stats) != len(json_files):
+        parser.error("部分年报切片失败，请查看日志")
+    if args.company:
+        return
     with open(summary_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
     logger.info(f"汇总统计已保存: {summary_path}")

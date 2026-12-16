@@ -23,15 +23,17 @@
 
 为什么需要答案解析（parse）？
 比赛选手提交的是规整数据，而我们的 LLM 经常输出：
-   "406,100,000 USD"、"约 15.6 亿元"、"Yes, it did"
+   "406,100,000 元"、"约 15.6 亿元"、"是，已披露"
 直接字符串比对会全错。所以这里做了一层清洗：
    - number: 抽出第一个数字，去千分位/货币符号/中文单位
    - boolean: 识别 yes/no/true/false/是/否
    - name/names: 去标点、统一大小写
 """
 
+import math
 import re
 from dataclasses import dataclass, field
+from unicodedata import normalize
 
 
 # ============================================================
@@ -40,67 +42,43 @@ from dataclasses import dataclass, field
 
 # 中文数字单位 → 倍数（处理 "15.6亿元" 这种）
 _CN_UNIT_MULTIPLIER = {
+    "万亿": 1e12,
     "亿": 1e8,
+    "千万": 1e7,
+    "百万": 1e6,
+    "十万": 1e5,
     "万": 1e4,
     "千": 1e3,
-    "百万": 1e6,
 }
+_UNIT_PATTERN = "|".join(sorted(_CN_UNIT_MULTIPLIER, key=len, reverse=True))
+_NUMBER_WITH_UNIT = re.compile(
+    r"(?P<number>[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)"
+    rf"\s*(?P<unit>{_UNIT_PATTERN})?"
+)
 
 
 def parse_number(raw) -> float | None:
-    """
-    从 LLM 输出中解析出一个浮点数。
-
-    处理逻辑：
-    1. 已经是数字类型 → 直接返回
-    2. 去掉货币符号（$ € ¥ £）、千分位逗号、空格
-    3. 识别中文单位（亿/万）并换算
-    4. 用正则抽出第一个合法数字（含负数、小数、百分比）
-
-    示例:
-        "406,100,000 USD" → 406100000.0
-        "约 15.6 亿元"     → 1560000000.0
-        "$1,234.5"        → 1234.5
-        "-12%"           → -12.0
-        "N/A"            → None
-    """
-    # 已经是数字
-    if isinstance(raw, (int, float)):
-        return float(raw)
+    """提取首个数字及其相邻的金额单位，保留百分数的数值。"""
+    if type(raw) in (int, float):
+        try:
+            number = float(raw)
+        except OverflowError:
+            return None
+        return number if math.isfinite(number) else None
     if not isinstance(raw, str):
         return None
 
-    text = raw.strip()
-    if text.lower() in ("n/a", "na", ""):
+    text = normalize("NFKC", raw).replace("−", "-")
+    text = re.sub(r"\[[0-9]+\]", "", text)
+    text = re.sub(r"[$€¥£￥,]", "", text)
+    match = _NUMBER_WITH_UNIT.search(text)
+    if match is None:
         return None
-
-    # 去掉常见的货币符号和空格
-    text = re.sub(r"[$€¥£￥\s]", "", text)
-
-    # 处理百分比（去掉 %，但保留数字本身）
-    text = text.replace("%", "")
-
-    # 处理中文单位（先检测，因为换算后要替换掉单位字符）
-    multiplier = 1.0
-    for unit, mult in _CN_UNIT_MULTIPLIER.items():
-        if unit in text:
-            multiplier = mult
-            text = text.replace(unit, "")
-            break  # 一次只处理一个单位
-
-    # 去掉千分位逗号（注意：小数点保留）
-    text = text.replace(",", "")
-
-    # 抽出第一个合法数字（支持负号、小数点）
-    match = re.search(r"-?\d+(?:\.\d+)?", text)
-    if not match:
-        return None
-
-    try:
-        return float(match.group()) * multiplier
-    except ValueError:
-        return None
-
+    number = float(match.group("number")) * _CN_UNIT_MULTIPLIER.get(match.group("unit"), 1.0)
+    preceding = text[:match.start()].rstrip()
+    if preceding.endswith(("下降", "减少", "下滑")):
+        number = -abs(number)
+    return number if math.isfinite(number) else None
 
 def parse_boolean(raw) -> str | None:
     """
@@ -118,7 +96,7 @@ def parse_boolean(raw) -> str | None:
     if not text:
         return None
 
-    # 取第一个词（处理 "Yes, it did" 这种）
+    # 取第一个词（处理 "是，已披露" 这种）
     first = re.split(r"[\s,，。.!！?？;；:：]", text)[0]
 
     if first in ("yes", "true", "y", "1", "是", "对", "正确", "有"):
@@ -253,11 +231,7 @@ def _compare_one(kind: str, expected, predicted_raw) -> float:
 
 def _is_na(value) -> bool:
     """判断一个值是否是 N/A。"""
-    if value is None:
-        return True
-    if isinstance(value, str):
-        return value.strip().lower() in ("n/a", "na", "")
-    return False
+    return isinstance(value, str) and value.strip().lower() in ("n/a", "na")
 
 
 # ============================================================
@@ -388,7 +362,7 @@ if __name__ == "__main__":
     print("=" * 60)
 
     # number 测试
-    assert compare_value("number", ["406100000.0"], "406,100,000 USD") == 1.0
+    assert compare_value("number", ["406100000.0"], "406,100,000 元") == 1.0
     assert compare_value("number", ["406100000.0"], "406000000") == 1.0  # 误差<1%
     assert compare_value("number", ["406100000.0"], "500000000") == 0.0
     assert compare_value("number", ["1560000000.0"], "约15.6亿元") == 1.0
@@ -396,19 +370,19 @@ if __name__ == "__main__":
 
     # boolean 测试
     assert compare_value("boolean", ["True"], "yes") == 1.0
-    assert compare_value("boolean", ["True"], "Yes, it did") == 1.0
+    assert compare_value("boolean", ["True"], "是，已披露") == 1.0
     assert compare_value("boolean", ["False"], "no") == 1.0
     assert compare_value("boolean", ["True"], "no") == 0.0
     print("  ✓ boolean 评分")
 
     # name 测试
-    assert compare_value("name", ["John Smith"], "john smith") == 1.0
-    assert compare_value("name", ["John Smith"], "John Smith.") == 1.0
-    assert compare_value("name", ["John Smith"], "Jane Doe") == 0.0
+    assert compare_value("name", ["张三"], "张三") == 1.0
+    assert compare_value("name", ["张三"], "张三.") == 1.0
+    assert compare_value("name", ["张三"], "李四") == 0.0
     print("  ✓ name 评分")
 
     # names 测试（Jaccard）
-    j = compare_value("names", ["CEO, CFO"], "CEO, CFO, CTO")
+    j = compare_value("names", ["董事长、总经理"], "董事长、总经理、财务总监")
     assert abs(j - 2/3) < 0.01, j
     print(f"  ✓ names 评分 (Jaccard={j:.3f})")
 

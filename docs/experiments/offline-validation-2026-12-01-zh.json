@@ -1,0 +1,2524 @@
+{
+  "date": "2026-12-01",
+  "corpus": "中文企业年报",
+  "report_admission": {
+    "chinese_pdfs_accepted": 11,
+    "retired_english_pdfs_rejected_by_chinese_text_check": 20,
+    "active_corpus_pdf_count": 11
+  },
+  "index": {
+    "created_at": "2026-12-01 16:49:28",
+    "corpus_language": "zh",
+    "report_sha1s": [
+      "0e5d0716ab6711317cd4007bef971794d5b839b2",
+      "0f448082250b143440900d4c3124d64b30f5f391",
+      "1991faf7777c130f679d1524adeae6fb42824b9c",
+      "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+      "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+      "60266c83ee38590a111be98a3416525b0c6b09c1",
+      "62e703b134e6aee031c49b4eccce90174a00b648",
+      "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+      "c37ac91fe9daae758cdd1017bcd73934886e4754",
+      "c81f89e0e5b5761cd765987b03f4acde09621b35",
+      "fd8cc6527783472333847685218913ff45943368"
+    ],
+    "num_children": 8710,
+    "num_parents": 5544,
+    "num_mappings": 8710,
+    "embedding_dim": 1024,
+    "embedding_model": "hashing-char-ngram-v1",
+    "faiss_vectors": 8710,
+    "bm25_k1": 1.5,
+    "bm25_b": 0.75,
+    "embed_time_seconds": 6.1,
+    "companies": [
+      "华明装备",
+      "天顺股份",
+      "威胜信息",
+      "德明利",
+      "指南针",
+      "晶方科技",
+      "横店影视",
+      "狮头股份",
+      "陕国投Ａ",
+      "顺络电子",
+      "龙大美食"
+    ]
+  },
+  "corpus_audit": {
+    "benchmark": "annual-report-cn-60-v1",
+    "documents": 11,
+    "pdf_pages": 2136,
+    "evidence_pages": 26,
+    "audited_facts": 44,
+    "cases": 60,
+    "categories": {
+      "lookup": 11,
+      "calculation": 11,
+      "comparison": 10,
+      "follow_up": 11,
+      "metadata": 11,
+      "unanswerable": 6
+    }
+  },
+  "page_retrieval": {
+    "benchmark": "annual-report-cn-60-v1",
+    "scope": "离线 PDF 页级 BM25 检索诊断，仅测指定证据页覆盖",
+    "indexed_pages": 2136,
+    "excluded_no_evidence_cases": 6,
+    "top_k": 8,
+    "methods": {
+      "bm25_global": {
+        "overall": {
+          "count": 54,
+          "mean_required_page_recall_at_8": 0.537037,
+          "any_evidence_hit_rate_at_8": 0.574074,
+          "complete_evidence_rate_at_8": 0.5,
+          "complete_count": 27
+        },
+        "by_category": {
+          "lookup": {
+            "count": 11,
+            "mean_required_page_recall_at_8": 0.636364,
+            "any_evidence_hit_rate_at_8": 0.636364,
+            "complete_evidence_rate_at_8": 0.636364,
+            "complete_count": 7
+          },
+          "calculation": {
+            "count": 11,
+            "mean_required_page_recall_at_8": 0.454545,
+            "any_evidence_hit_rate_at_8": 0.454545,
+            "complete_evidence_rate_at_8": 0.454545,
+            "complete_count": 5
+          },
+          "comparison": {
+            "count": 10,
+            "mean_required_page_recall_at_8": 0.2,
+            "any_evidence_hit_rate_at_8": 0.4,
+            "complete_evidence_rate_at_8": 0,
+            "complete_count": 0
+          },
+          "follow_up": {
+            "count": 11,
+            "mean_required_page_recall_at_8": 0.363636,
+            "any_evidence_hit_rate_at_8": 0.363636,
+            "complete_evidence_rate_at_8": 0.363636,
+            "complete_count": 4
+          },
+          "metadata": {
+            "count": 11,
+            "mean_required_page_recall_at_8": 1.0,
+            "any_evidence_hit_rate_at_8": 1,
+            "complete_evidence_rate_at_8": 1,
+            "complete_count": 11
+          }
+        }
+      },
+      "bm25_company_scoped": {
+        "overall": {
+          "count": 54,
+          "mean_required_page_recall_at_8": 0.740741,
+          "any_evidence_hit_rate_at_8": 0.777778,
+          "complete_evidence_rate_at_8": 0.703704,
+          "complete_count": 38
+        },
+        "by_category": {
+          "lookup": {
+            "count": 11,
+            "mean_required_page_recall_at_8": 1.0,
+            "any_evidence_hit_rate_at_8": 1,
+            "complete_evidence_rate_at_8": 1,
+            "complete_count": 11
+          },
+          "calculation": {
+            "count": 11,
+            "mean_required_page_recall_at_8": 0.909091,
+            "any_evidence_hit_rate_at_8": 0.909091,
+            "complete_evidence_rate_at_8": 0.909091,
+            "complete_count": 10
+          },
+          "comparison": {
+            "count": 10,
+            "mean_required_page_recall_at_8": 0.2,
+            "any_evidence_hit_rate_at_8": 0.4,
+            "complete_evidence_rate_at_8": 0,
+            "complete_count": 0
+          },
+          "follow_up": {
+            "count": 11,
+            "mean_required_page_recall_at_8": 0.545455,
+            "any_evidence_hit_rate_at_8": 0.545455,
+            "complete_evidence_rate_at_8": 0.545455,
+            "complete_count": 6
+          },
+          "metadata": {
+            "count": 11,
+            "mean_required_page_recall_at_8": 1.0,
+            "any_evidence_hit_rate_at_8": 1,
+            "complete_evidence_rate_at_8": 1,
+            "complete_count": 11
+          }
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "lookup-01",
+        "category": "lookup",
+        "scope": [
+          "002270"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-02",
+        "category": "lookup",
+        "scope": [
+          "002800"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-03",
+        "category": "lookup",
+        "scope": [
+          "688100"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-04",
+        "category": "lookup",
+        "scope": [
+          "001309"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-05",
+        "category": "lookup",
+        "scope": [
+          "300803"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-06",
+        "category": "lookup",
+        "scope": [
+          "603005"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-07",
+        "category": "lookup",
+        "scope": [
+          "603103"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-08",
+        "category": "lookup",
+        "scope": [
+          "600539"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-09",
+        "category": "lookup",
+        "scope": [
+          "000563"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-10",
+        "category": "lookup",
+        "scope": [
+          "002138"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "lookup-11",
+        "category": "lookup",
+        "scope": [
+          "002726"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-01",
+        "category": "calculation",
+        "scope": [
+          "002270"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-02",
+        "category": "calculation",
+        "scope": [
+          "002800"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-03",
+        "category": "calculation",
+        "scope": [
+          "688100"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-04",
+        "category": "calculation",
+        "scope": [
+          "001309"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-05",
+        "category": "calculation",
+        "scope": [
+          "300803"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-06",
+        "category": "calculation",
+        "scope": [
+          "603005"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-07",
+        "category": "calculation",
+        "scope": [
+          "603103"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "calculation-08",
+        "category": "calculation",
+        "scope": [
+          "600539"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-09",
+        "category": "calculation",
+        "scope": [
+          "000563"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-10",
+        "category": "calculation",
+        "scope": [
+          "002138"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "calculation-11",
+        "category": "calculation",
+        "scope": [
+          "002726"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "comparison-01",
+        "category": "comparison",
+        "scope": [
+          "002270",
+          "002800"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-02",
+        "category": "comparison",
+        "scope": [
+          "688100",
+          "001309"
+        ],
+        "bm25_global": {
+          "recall": 0.5,
+          "any": true,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.5,
+          "any": true,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-03",
+        "category": "comparison",
+        "scope": [
+          "300803",
+          "603005"
+        ],
+        "bm25_global": {
+          "recall": 0.5,
+          "any": true,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-04",
+        "category": "comparison",
+        "scope": [
+          "600539",
+          "603103"
+        ],
+        "bm25_global": {
+          "recall": 0.5,
+          "any": true,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.5,
+          "any": true,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-05",
+        "category": "comparison",
+        "scope": [
+          "000563",
+          "002138"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-06",
+        "category": "comparison",
+        "scope": [
+          "688100",
+          "000563"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.5,
+          "any": true,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-07",
+        "category": "comparison",
+        "scope": [
+          "002800",
+          "600539"
+        ],
+        "bm25_global": {
+          "recall": 0.5,
+          "any": true,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.5,
+          "any": true,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-08",
+        "category": "comparison",
+        "scope": [
+          "603103",
+          "300803"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-09",
+        "category": "comparison",
+        "scope": [
+          "002138",
+          "002270"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "comparison-10",
+        "category": "comparison",
+        "scope": [
+          "001309",
+          "603005"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "follow_up-01",
+        "category": "follow_up",
+        "scope": [
+          "002270"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "follow_up-02",
+        "category": "follow_up",
+        "scope": [
+          "002800"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "follow_up-03",
+        "category": "follow_up",
+        "scope": [
+          "688100"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "follow_up-04",
+        "category": "follow_up",
+        "scope": [
+          "001309"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "follow_up-05",
+        "category": "follow_up",
+        "scope": [
+          "300803"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "follow_up-06",
+        "category": "follow_up",
+        "scope": [
+          "603005"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "follow_up-07",
+        "category": "follow_up",
+        "scope": [
+          "603103"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "follow_up-08",
+        "category": "follow_up",
+        "scope": [
+          "600539"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "follow_up-09",
+        "category": "follow_up",
+        "scope": [
+          "000563"
+        ],
+        "bm25_global": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        },
+        "bm25_company_scoped": {
+          "recall": 0.0,
+          "any": false,
+          "complete": false
+        }
+      },
+      {
+        "id": "follow_up-10",
+        "category": "follow_up",
+        "scope": [
+          "002138"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "follow_up-11",
+        "category": "follow_up",
+        "scope": [
+          "002726"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-01",
+        "category": "metadata",
+        "scope": [
+          "002270"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-02",
+        "category": "metadata",
+        "scope": [
+          "002800"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-03",
+        "category": "metadata",
+        "scope": [
+          "688100"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-04",
+        "category": "metadata",
+        "scope": [
+          "001309"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-05",
+        "category": "metadata",
+        "scope": [
+          "300803"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-06",
+        "category": "metadata",
+        "scope": [
+          "603005"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-07",
+        "category": "metadata",
+        "scope": [
+          "603103"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-08",
+        "category": "metadata",
+        "scope": [
+          "600539"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-09",
+        "category": "metadata",
+        "scope": [
+          "000563"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-10",
+        "category": "metadata",
+        "scope": [
+          "002138"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      },
+      {
+        "id": "metadata-11",
+        "category": "metadata",
+        "scope": [
+          "002726"
+        ],
+        "bm25_global": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        },
+        "bm25_company_scoped": {
+          "recall": 1.0,
+          "any": true,
+          "complete": true
+        }
+      }
+    ]
+  },
+  "comparison_parent_chunks": {
+    "benchmark": "annual-report-cn-60-v1",
+    "scope": "跨公司题的父块检索证据覆盖，关闭生成和生成式查询改写",
+    "embedding_model": "hashing-char-ngram-v1",
+    "reranker": "none",
+    "top_k_parent_chunks": 8,
+    "case_count": 10,
+    "methods": {
+      "whole_query": {
+        "complete_count": 0,
+        "mean_required_page_recall": 0.05
+      },
+      "per_company": {
+        "complete_count": 10,
+        "mean_required_page_recall": 1.0
+      }
+    },
+    "cases": [
+      {
+        "id": "comparison-01",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "华明装备",
+            "天顺股份",
+            "华明装备",
+            "华明装备",
+            "华明装备",
+            "华明装备",
+            "德明利",
+            "华明装备"
+          ],
+          "candidate_pages": [
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                71
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                49
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                6
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                34
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84,
+                85
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                125
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                6
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "华明装备",
+            "天顺股份",
+            "华明装备",
+            "天顺股份",
+            "华明装备",
+            "天顺股份",
+            "华明装备",
+            "天顺股份"
+          ],
+          "candidate_pages": [
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                7
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                7
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84,
+                85
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                13
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                18
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                77
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                19
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                140,
+                141
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-02",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "天顺股份",
+            "华明装备",
+            "华明装备",
+            "天顺股份",
+            "德明利",
+            "龙大美食",
+            "德明利",
+            "龙大美食"
+          ],
+          "candidate_pages": [
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                182
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84,
+                85
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                222
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                140,
+                141
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                126
+              ]
+            ],
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                39,
+                40
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                125,
+                126
+              ]
+            ],
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                122
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "威胜信息",
+            "德明利",
+            "威胜信息",
+            "德明利",
+            "威胜信息",
+            "德明利",
+            "威胜信息",
+            "德明利"
+          ],
+          "candidate_pages": [
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                14
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                14
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                13,
+                14
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                32
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                132
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                3
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                51
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-03",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "晶方科技",
+            "指南针",
+            "晶方科技",
+            "晶方科技",
+            "晶方科技",
+            "狮头股份",
+            "晶方科技",
+            "龙大美食"
+          ],
+          "candidate_pages": [
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                79
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                4
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                69
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                69,
+                70
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                24,
+                25
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                70
+              ]
+            ],
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                39,
+                40
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "指南针",
+            "晶方科技",
+            "指南针",
+            "晶方科技",
+            "指南针",
+            "晶方科技",
+            "指南针",
+            "晶方科技"
+          ],
+          "candidate_pages": [
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                6
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                5,
+                6
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                80
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                69,
+                70
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                86
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                17
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                13
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                200
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-04",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "狮头股份",
+            "横店影视",
+            "龙大美食",
+            "横店影视",
+            "横店影视",
+            "天顺股份",
+            "横店影视",
+            "横店影视"
+          ],
+          "candidate_pages": [
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                72,
+                73,
+                74
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                76
+              ]
+            ],
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                39,
+                40
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                26
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                7
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                37
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                55
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "狮头股份",
+            "横店影视",
+            "狮头股份",
+            "横店影视",
+            "狮头股份",
+            "横店影视",
+            "狮头股份",
+            "横店影视"
+          ],
+          "candidate_pages": [
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                72,
+                73,
+                74
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                6
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                18
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                18
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                81
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                76,
+                77
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                5
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                84
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-05",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "顺络电子",
+            "华明装备",
+            "天顺股份",
+            "指南针",
+            "顺络电子",
+            "龙大美食",
+            "顺络电子",
+            "陕国投Ａ"
+          ],
+          "candidate_pages": [
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                211
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                19
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                14
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                14
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                79
+              ]
+            ],
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                39,
+                40
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                30
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                59,
+                60
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "陕国投Ａ",
+            "顺络电子",
+            "陕国投Ａ",
+            "顺络电子",
+            "陕国投Ａ",
+            "顺络电子",
+            "陕国投Ａ",
+            "顺络电子"
+          ],
+          "candidate_pages": [
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                7
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                8
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                16
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                22
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                15
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                80
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                17
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                195
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-06",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "天顺股份",
+            "陕国投Ａ",
+            "陕国投Ａ",
+            "华明装备",
+            "德明利",
+            "龙大美食",
+            "天顺股份",
+            "龙大美食"
+          ],
+          "candidate_pages": [
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                182
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                61
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                59,
+                60
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84,
+                85
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                126
+              ]
+            ],
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                39,
+                40
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                71,
+                72
+              ]
+            ],
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                122
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "威胜信息",
+            "陕国投Ａ",
+            "威胜信息",
+            "陕国投Ａ",
+            "威胜信息",
+            "陕国投Ａ",
+            "威胜信息",
+            "陕国投Ａ"
+          ],
+          "candidate_pages": [
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                14
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                7
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                13,
+                14
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                16
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                15
+              ]
+            ],
+            [
+              "a9503d90252ef5cae74f07c3a1d1f4bd768fbb13",
+              [
+                3
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                17
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-07",
+        "required": 2,
+        "whole_query": {
+          "found": 1,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "狮头股份",
+            "狮头股份",
+            "狮头股份",
+            "天顺股份",
+            "狮头股份",
+            "狮头股份",
+            "天顺股份",
+            "狮头股份"
+          ],
+          "candidate_pages": [
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                0,
+                1
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                72,
+                73,
+                74
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                4
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                71
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                72
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                24,
+                25
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                7
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                74,
+                75
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "天顺股份",
+            "狮头股份",
+            "天顺股份",
+            "狮头股份",
+            "天顺股份",
+            "狮头股份",
+            "天顺股份",
+            "狮头股份"
+          ],
+          "candidate_pages": [
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                7
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                72,
+                73,
+                74
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                13
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                18
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                77
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                81
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                140,
+                141
+              ]
+            ],
+            [
+              "c37ac91fe9daae758cdd1017bcd73934886e4754",
+              [
+                5
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-08",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "龙大美食",
+            "横店影视",
+            "横店影视",
+            "横店影视",
+            "天顺股份",
+            "陕国投Ａ",
+            "横店影视",
+            "华明装备"
+          ],
+          "candidate_pages": [
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                39,
+                40
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                26
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                76
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                182
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                16
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                37
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84,
+                85
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "横店影视",
+            "指南针",
+            "横店影视",
+            "指南针",
+            "横店影视",
+            "指南针",
+            "横店影视",
+            "指南针"
+          ],
+          "candidate_pages": [
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                6
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                6
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                18
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                80
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                76,
+                77
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                86
+              ]
+            ],
+            [
+              "fd8cc6527783472333847685218913ff45943368",
+              [
+                84
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                13
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-09",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备",
+            "华明装备",
+            "华明装备",
+            "顺络电子",
+            "华明装备"
+          ],
+          "candidate_pages": [
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                211
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                79
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                6
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                33
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84,
+                85
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                30
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                49
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备",
+            "顺络电子",
+            "华明装备"
+          ],
+          "candidate_pages": [
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                8
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                7
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                22
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                84,
+                85
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                80
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                18
+              ]
+            ],
+            [
+              "1991faf7777c130f679d1524adeae6fb42824b9c",
+              [
+                195
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                19
+              ]
+            ]
+          ]
+        }
+      },
+      {
+        "id": "comparison-10",
+        "required": 2,
+        "whole_query": {
+          "found": 0,
+          "split": false,
+          "parents": 8,
+          "companies": [
+            "龙大美食",
+            "华明装备",
+            "天顺股份",
+            "天顺股份",
+            "指南针",
+            "天顺股份",
+            "陕国投Ａ",
+            "晶方科技"
+          ],
+          "candidate_pages": [
+            [
+              "62e703b134e6aee031c49b4eccce90174a00b648",
+              [
+                39,
+                40
+              ]
+            ],
+            [
+              "52cca6c11eae112412bf3b8ed4f0f81b4fd8ac58",
+              [
+                19
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                182
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                14
+              ]
+            ],
+            [
+              "c81f89e0e5b5761cd765987b03f4acde09621b35",
+              [
+                13
+              ]
+            ],
+            [
+              "0e5d0716ab6711317cd4007bef971794d5b839b2",
+              [
+                19
+              ]
+            ],
+            [
+              "60266c83ee38590a111be98a3416525b0c6b09c1",
+              [
+                16
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                69,
+                70
+              ]
+            ]
+          ]
+        },
+        "per_company": {
+          "found": 2,
+          "split": true,
+          "parents": 8,
+          "companies": [
+            "德明利",
+            "晶方科技",
+            "德明利",
+            "晶方科技",
+            "德明利",
+            "晶方科技",
+            "德明利",
+            "晶方科技"
+          ],
+          "candidate_pages": [
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                14
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                5,
+                6
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                32
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                69,
+                70
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                132
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                17
+              ]
+            ],
+            [
+              "0f448082250b143440900d4c3124d64b30f5f391",
+              [
+                51
+              ]
+            ],
+            [
+              "4ce63af7d53d0a0c95718b597ee053b1a5c04c4c",
+              [
+                200
+              ]
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "ui_smoke": {
+    "http_status": 200,
+    "title": "中文企业年报问答",
+    "reports": 11,
+    "language_selector": false,
+    "comparison_question": "依据两家公司的2025年报告，华明装备和天顺股份谁的营业（总）收入更高？",
+    "comparison_result_rows": 8,
+    "comparison_result_companies": [
+      "华明装备",
+      "天顺股份"
+    ]
+  },
+  "regression_tests": {
+    "passed": 115,
+    "subtests_passed": 7,
+    "dependency_check": "ok"
+  },
+  "model_evaluation": {
+    "run": false,
+    "reason": "当前环境未配置生成模型服务凭据"
+  }
+}
